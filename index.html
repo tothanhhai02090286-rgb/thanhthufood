@@ -60,7 +60,7 @@
             font-weight: 500;
             color: #0f172a;
         }
-        .save-customer-btn, .ai-btn, .voice-btn {
+        .save-customer-btn, .save-price-btn, .ai-btn, .voice-btn {
             color: white;
             border: none;
             border-radius: 16px;
@@ -71,6 +71,7 @@
             white-space: nowrap;
         }
         .save-customer-btn { background: #10b981; }
+        .save-price-btn { background: #d97706; }
         .ai-btn { background: #8b5cf6; }
         .voice-btn { background: #0284c7; }
         .old-debt-row {
@@ -535,6 +536,7 @@
             <div class="customer-row">
                 <select id="customerSelect"><option value="">-- Chọn khách hàng đã lưu --</option></select>
                 <button type="button" class="save-customer-btn" id="saveCustomerBtn">💾 LƯU KHÁCH</button>
+                <button type="button" class="save-price-btn" id="saveCustomerPricesBtn">💼 LƯU GIÁ KHÁCH</button>
                 <button type="button" class="ai-btn" id="openAiBtn">🤖 AI ẢNH</button>
                 <button type="button" class="voice-btn" id="openVoiceBtn">🎙️ AI GIỌNG NÓI</button>
             </div>
@@ -555,7 +557,7 @@
                 <button type="button" class="price-btn" data-type="custom">✏️ Nhập giá</button>
             </div>
             <div class="info-note">
-                🤖 <strong>AI Ảnh &amp; Giọng nói:</strong> Hỗ trợ <strong>FreeLLMAPI</strong> (chọn danh sách model free trực tiếp) &amp; <strong>Gemini</strong>. Khi dùng <em>💬 Nói thành chữ</em>, đọc xong nhớ nói <strong>"xong"</strong> ở cuối để tự động phân tích.
+                💼 <strong>Giá sỉ riêng từng khách:</strong> Chọn khách hàng sẽ tự áp dụng giá riêng của khách đó (món chưa có giá riêng tự dùng giá sỉ chung). Sửa đơn giá hoặc bấm <strong>💼 Lưu giá khách</strong> sẽ tự lưu theo tên khách. Khi dùng <em>💬 Nói thành chữ</em>, nhớ nói <strong>"xong"</strong> ở cuối.
             </div>
         </div>
         <div class="card">
@@ -720,6 +722,116 @@ const productNameToId = {
     "sườn già": 20, "suon gia": 20, "sườn cọng": 20, "sườn": 20,
     "mỡ": 21, "mo": 21, "mỡ heo": 21, "mỡ phần": 21, "mỡ gáy": 21
 };
+
+// ========== DỮ LIỆU & GIÁ SỈ RIÊNG TỪNG KHÁCH ==========
+let orderRows = [{ productId: 0, quantity: 0, paidAmount: 0 }];
+let currentPriceType = "le";
+let customPrices = {};
+let transactionHistory = [];
+let customerList = []; // [{ name, phone, prices: { [pid]: price } }]
+let pendingDeleteAction = null;
+let pendingDeleteTransId = null;
+let oldDebt = 0;
+
+function normalizeCustomerKey(name) {
+    return (name || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function findCustomerIndexByName(name) {
+    const key = normalizeCustomerKey(name);
+    if (!key || key === "khách lẻ") return -1;
+    return customerList.findIndex(c => normalizeCustomerKey(c.name) === key);
+}
+
+function getCustomerSpecificPrice(custName, pid) {
+    const idx = findCustomerIndexByName(custName);
+    if (idx === -1) return null;
+    const cust = customerList[idx];
+    if (!cust || !cust.prices) return null;
+    const val = cust.prices[pid];
+    return typeof val === "number" && val > 0 ? val : null;
+}
+
+function setCustomerSpecificPrice(custName, pid, price) {
+    const idx = findCustomerIndexByName(custName);
+    if (idx === -1) return false;
+    if (!customerList[idx].prices || typeof customerList[idx].prices !== "object") {
+        customerList[idx].prices = {};
+    }
+    if (price > 0) {
+        customerList[idx].prices[pid] = Math.round(price);
+    } else {
+        delete customerList[idx].prices[pid];
+    }
+    return true;
+}
+
+function applyCustomerPriceSheet(custName) {
+    const idx = findCustomerIndexByName(custName);
+    if (idx === -1) return false;
+    const cust = customerList[idx];
+    const specificMap = cust.prices || {};
+    const hasSpecific = Object.keys(specificMap).some(k => specificMap[k] > 0);
+
+    MASTER_PRODUCTS.forEach(p => {
+        if (specificMap[p.id] > 0) {
+            customPrices[p.id] = specificMap[p.id];
+        } else {
+            customPrices[p.id] = p.priceSi;
+        }
+    });
+
+    currentPriceType = hasSpecific ? "custom" : "si";
+    document.querySelectorAll('.price-btn').forEach(b => b.classList.toggle('active', b.dataset.type === currentPriceType));
+    return hasSpecific;
+}
+
+function saveCurrentOrderPricesToCustomer(showAlert = true) {
+    const rawName = document.getElementById("customerName").value.trim();
+    const phone = document.getElementById("customerPhone").value.trim();
+    if (!rawName || normalizeCustomerKey(rawName) === "khách lẻ") {
+        if (showAlert) alert("⚠️ Vui lòng chọn hoặc nhập tên khách hàng (khác 'Khách lẻ') trước khi lưu giá riêng!");
+        return false;
+    }
+
+    let idx = findCustomerIndexByName(rawName);
+    if (idx === -1) {
+        customerList.push({ name: rawName, phone, prices: {} });
+        idx = customerList.length - 1;
+    } else if (phone) {
+        customerList[idx].phone = phone;
+    }
+
+    if (!customerList[idx].prices || typeof customerList[idx].prices !== "object") {
+        customerList[idx].prices = {};
+    }
+
+    let savedCount = 0;
+    orderRows.forEach(r => {
+        const pid = parseInt(r.productId);
+        const unitPrice = getProductPrice(pid);
+        if (unitPrice > 0) {
+            customerList[idx].prices[pid] = unitPrice;
+            customPrices[pid] = unitPrice;
+            savedCount++;
+        }
+    });
+
+    if (currentPriceType !== "custom") {
+        currentPriceType = "custom";
+        document.querySelectorAll('.price-btn').forEach(b => b.classList.toggle('active', b.dataset.type === "custom"));
+    }
+
+    updateCustomerDropdown(idx);
+    renderProductRows();
+    updateTotals();
+    saveData();
+
+    if (showAlert) {
+        alert(`✅ Đã lưu ${savedCount} mức giá sỉ riêng cho khách "${customerList[idx].name}"!`);
+    }
+    return true;
+}
 
 // ========== CẤU HÌNH AI ==========
 let GEMINI_API_KEY = localStorage.getItem("gemini_api_key") || "";
@@ -1419,9 +1531,20 @@ function applyAIToTable() {
         return;
     }
 
+    let activeCustomerName = document.getElementById("customerName").value.trim();
     if (d.customerName) {
+        activeCustomerName = d.customerName;
         document.getElementById("customerName").value = d.customerName;
+        const matchedIdx = findCustomerIndexByName(d.customerName);
+        if (matchedIdx !== -1) {
+            document.getElementById("customerSelect").value = String(matchedIdx);
+            if (customerList[matchedIdx].phone && !document.getElementById("customerPhone").value.trim()) {
+                document.getElementById("customerPhone").value = customerList[matchedIdx].phone;
+            }
+            applyCustomerPriceSheet(d.customerName);
+        }
     }
+
     if (d.oldDebt !== null) {
         oldDebt = d.oldDebt;
         document.getElementById("oldDebtInput").value = formatNumber(oldDebt);
@@ -1441,6 +1564,7 @@ function applyAIToTable() {
         d.items.forEach(it => {
             if (it.unitPrice !== null && it.unitPrice !== undefined && it.unitPrice > 0) {
                 customPrices[it.productId] = it.unitPrice;
+                setCustomerSpecificPrice(activeCustomerName, it.productId, it.unitPrice);
             }
         });
     }
@@ -1476,7 +1600,7 @@ function applyAIToTable() {
     saveData();
 
     alert(hasNewPrices
-        ? "✅ Đã áp dụng đơn hàng và cập nhật đơn giá mới vào chế độ Nhập giá!"
+        ? "✅ Đã áp dụng đơn hàng và cập nhật đơn giá mới!"
         : "✅ Đã áp dụng dữ liệu AI vào đơn hàng!");
     document.getElementById("aiModal").style.display = "none";
     aiDraftResult = { customerName: "", oldDebt: null, paidAmount: null, items: [] };
@@ -1484,16 +1608,7 @@ function applyAIToTable() {
     document.getElementById("applyModeBox").style.display = "none";
 }
 
-// ========== DỮ LIỆU & NGHIỆP VỤ ĐƠN HÀNG ==========
-let orderRows = [{ productId: 0, quantity: 0, paidAmount: 0 }];
-let currentPriceType = "le";
-let customPrices = {};
-let transactionHistory = [];
-let customerList = [];
-let pendingDeleteAction = null;
-let pendingDeleteTransId = null;
-let oldDebt = 0;
-
+// ========== QUẢN LÝ DỮ LIỆU & TÍNH TOÁN ==========
 function loadData() {
     try {
         let sr = localStorage.getItem("tt_orderRows_v14");
@@ -1505,7 +1620,13 @@ function loadData() {
         let cp = localStorage.getItem("tt_customPrices_v14");
         if (cp) customPrices = JSON.parse(cp);
         let cl = localStorage.getItem("tt_customerList_v14");
-        if (cl) customerList = JSON.parse(cl);
+        if (cl) {
+            customerList = JSON.parse(cl).map(c => ({
+                name: c.name || "",
+                phone: c.phone || "",
+                prices: c.prices && typeof c.prices === "object" ? c.prices : {}
+            }));
+        }
         let od = localStorage.getItem("tt_oldDebt_v14");
         if (od) oldDebt = parseFloat(od) || 0;
     } catch (e) {}
@@ -1541,7 +1662,11 @@ function getProductPrice(pid) {
     let p = MASTER_PRODUCTS.find(x => x.id === pid);
     if (!p) return 0;
     if (currentPriceType === "le") return p.priceLe;
-    if (currentPriceType === "si") return p.priceSi;
+    if (currentPriceType === "si") {
+        const custName = document.getElementById("customerName")?.value || "";
+        const spec = getCustomerSpecificPrice(custName, pid);
+        return spec !== null ? spec : p.priceSi;
+    }
     return customPrices[pid] !== undefined ? customPrices[pid] : p.priceLe;
 }
 
@@ -1608,8 +1733,22 @@ function renderProductRows() {
     });
     document.querySelectorAll('.price-custom').forEach(inp => {
         let idx = parseInt(inp.dataset.idx);
-        inp.onchange = function () { let val = parseVNNumber(this.value); customPrices[orderRows[idx].productId] = val; this.value = formatNumber(val); renderProductRows(); updateTotals(); saveData(); };
-        inp.onblur = function () { let val = parseVNNumber(this.value); customPrices[orderRows[idx].productId] = val; this.value = formatNumber(val); renderProductRows(); updateTotals(); saveData(); };
+        const commitCustomPrice = function () {
+            let val = parseVNNumber(this.value);
+            let pid = orderRows[idx].productId;
+            customPrices[pid] = val;
+            let custName = document.getElementById("customerName").value.trim();
+            if (val > 0 && setCustomerSpecificPrice(custName, pid, val)) {
+                updateCustomerDropdown(findCustomerIndexByName(custName));
+            }
+            this.value = formatNumber(val);
+            renderProductRows();
+            updateTotals();
+            saveData();
+        };
+        inp.onchange = commitCustomPrice;
+        inp.onblur = commitCustomPrice;
+        inp.onkeypress = function (e) { if (e.key === 'Enter') this.blur(); };
     });
     document.querySelectorAll('.paid-input').forEach(inp => {
         let idx = parseInt(inp.dataset.idx);
@@ -1623,7 +1762,17 @@ function renderProductRows() {
 
 function setPriceType(t) {
     currentPriceType = t;
-    if (t !== "custom") customPrices = {};
+    if (t === "custom") {
+        const custName = document.getElementById("customerName").value.trim();
+        MASTER_PRODUCTS.forEach(p => {
+            const spec = getCustomerSpecificPrice(custName, p.id);
+            if (customPrices[p.id] === undefined) {
+                customPrices[p.id] = spec !== null ? spec : p.priceSi;
+            }
+        });
+    } else if (t !== "si") {
+        customPrices = {};
+    }
     document.querySelectorAll('.price-btn').forEach(b => b.classList.toggle('active', b.dataset.type === t));
     renderProductRows(); updateTotals(); saveData();
 }
@@ -1656,23 +1805,36 @@ function deleteTransactionById(id) {
 function saveCurrentCustomer() {
     let name = document.getElementById("customerName").value.trim();
     let phone = document.getElementById("customerPhone").value.trim();
-    if (!name || name === "Khách lẻ") { alert("Vui lòng nhập tên khách hàng"); return; }
-    if (!customerList.some(c => c.name === name)) {
-        customerList.push({ name, phone });
-        updateCustomerDropdown();
+    if (!name || normalizeCustomerKey(name) === "khách lẻ") { alert("Vui lòng nhập tên khách hàng"); return; }
+    let idx = findCustomerIndexByName(name);
+    if (idx === -1) {
+        customerList.push({ name, phone, prices: {} });
+        idx = customerList.length - 1;
+        updateCustomerDropdown(idx);
         saveData();
         alert(`✅ Đã lưu khách hàng: ${name}`);
     } else {
-        alert(`⚠️ Khách hàng "${name}" đã có!`);
+        if (phone) customerList[idx].phone = phone;
+        updateCustomerDropdown(idx);
+        saveData();
+        alert(`✅ Đã cập nhật thông tin khách hàng "${customerList[idx].name}"!`);
     }
 }
 
-function updateCustomerDropdown() {
+function updateCustomerDropdown(selectedIdx = null) {
     let sel = document.getElementById("customerSelect");
     let h = '<option value="">-- Chọn khách hàng đã lưu --</option>';
-    customerList.forEach((c, i) => h += `<option value="${i}">${c.name} ${c.phone ? '📞' + c.phone : ''}</option>`);
+    customerList.forEach((c, i) => {
+        const specCount = c.prices ? Object.values(c.prices).filter(v => v > 0).length : 0;
+        const priceTag = specCount > 0 ? ` [💼 ${specCount} giá riêng]` : "";
+        h += `<option value="${i}">${c.name}${priceTag} ${c.phone ? '📞' + c.phone : ''}</option>`;
+    });
     sel.innerHTML = h;
-    document.getElementById("customerCountInfo").innerHTML = `📒 Đã lưu ${customerList.length} khách hàng.`;
+    if (selectedIdx !== null && selectedIdx >= 0 && selectedIdx < customerList.length) {
+        sel.value = String(selectedIdx);
+    }
+    const totalWithCustomPrices = customerList.filter(c => c.prices && Object.values(c.prices).some(v => v > 0)).length;
+    document.getElementById("customerCountInfo").innerHTML = `📒 Đã lưu ${customerList.length} khách hàng (${totalWithCustomPrices} khách có bảng giá sỉ riêng).`;
 }
 
 function generateInvoice() {
@@ -1699,9 +1861,21 @@ function generateInvoice() {
 function exportInvoice() {
     let name = document.getElementById("customerName").value || "Khách lẻ";
     let phone = document.getElementById("customerPhone").value || "";
-    if (name !== "Khách lẻ" && !customerList.some(c => c.name === name)) {
-        customerList.push({ name, phone });
-        updateCustomerDropdown();
+    if (normalizeCustomerKey(name) !== "khách lẻ") {
+        let idx = findCustomerIndexByName(name);
+        if (idx === -1) {
+            customerList.push({ name, phone, prices: {} });
+            idx = customerList.length - 1;
+            updateCustomerDropdown(idx);
+        }
+        if (currentPriceType === "custom") {
+            orderRows.forEach(r => {
+                const pid = parseInt(r.productId);
+                const pr = getProductPrice(pid);
+                if (pr > 0) setCustomerSpecificPrice(name, pid, pr);
+            });
+            updateCustomerDropdown(idx);
+        }
         saveData();
     }
     transactionHistory.unshift({
@@ -1784,6 +1958,7 @@ document.getElementById("clearHistoryBtn").onclick = () => { pendingDeleteAction
 document.getElementById("undoLastBtn").onclick = undoLastTransaction;
 document.getElementById("exportDailyBtn").onclick = () => { document.getElementById("modalTitle").innerText = "📊 BÁO CÁO NGÀY"; document.getElementById("exportTextarea").value = generateDailyReport(); document.getElementById("exportModal").style.display = "flex"; };
 document.getElementById("saveCustomerBtn").onclick = saveCurrentCustomer;
+document.getElementById("saveCustomerPricesBtn").onclick = () => saveCurrentOrderPricesToCustomer(true);
 document.getElementById("copyFullSourceBtn").onclick = copyFullAppSource;
 
 document.getElementById("openAiBtn").onclick = () => openAiModal("image");
@@ -1819,7 +1994,20 @@ document.getElementById("stopAudioBtn").onclick = stopAudioRecording;
 document.getElementById("liveSpeechBtn").onclick = startLiveSpeechRecognition;
 document.getElementById("parseTextBtn").onclick = () => processVoiceTranscript(document.getElementById("voiceTranscriptInput").value);
 
-document.getElementById("customerSelect").onchange = function () { let idx = this.value; if (idx !== "") { document.getElementById("customerName").value = customerList[idx].name; document.getElementById("customerPhone").value = customerList[idx].phone || ""; } };
+document.getElementById("customerSelect").onchange = function () {
+    let idx = this.value;
+    if (idx !== "") {
+        const cust = customerList[parseInt(idx)];
+        if (cust) {
+            document.getElementById("customerName").value = cust.name;
+            document.getElementById("customerPhone").value = cust.phone || "";
+            applyCustomerPriceSheet(cust.name);
+            renderProductRows();
+            updateTotals();
+            saveData();
+        }
+    }
+};
 document.getElementById("closeModalBtn").onclick = () => document.getElementById("exportModal").style.display = "none";
 document.getElementById("copyExportBtn").onclick = () => { document.getElementById("exportTextarea").select(); document.execCommand('copy'); alert("✅ Đã copy!"); };
 document.getElementById("cancelPasswordBtn").onclick = () => document.getElementById("passwordModal").style.display = "none";
