@@ -3,9 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Thanh Thư Food">
     <title>Thanh Thư Food - AI Ảnh & Giọng Nói</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -269,7 +266,7 @@
             overflow: auto;
             padding: 20px;
             width: 100%;
-            max-width: 580px;
+            max-width: 560px;
             margin: auto;
             text-align: center;
         }
@@ -351,7 +348,7 @@
             transition: width 0.3s;
         }
         .ai-items-preview {
-            max-height: 260px;
+            max-height: 240px;
             overflow-y: auto;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -454,7 +451,7 @@
 
             <!-- Khu vực nhập GIỌNG NÓI -->
             <div id="voiceModeSection" style="display:none; text-align:left; margin-top:8px;">
-                <div style="font-weight:700; margin-bottom:6px;">🎙️ Đọc chốt đơn (VD: "Khách anh Nam, ba chỉ 3 ký 2 giá 100k, sườn non 1 ký 8, nợ cũ 200k, khách đưa 500k"):</div>
+                <div style="font-weight:700; margin-bottom:6px;">🎙️ Đọc chốt đơn (VD: "Khách anh Nam, ba chỉ 3 ký 2, sườn non 1 ký 8, nợ cũ 200k, khách đưa 500k"):</div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                     <button type="button" id="recordAudioBtn" style="padding:10px 14px; border:none; border-radius:12px; background:#dc2626; color:#fff; font-weight:700; cursor:pointer;">🔴 Bắt đầu ghi âm</button>
                     <button type="button" id="stopAudioBtn" disabled style="padding:10px 14px; border:none; border-radius:12px; background:#475569; color:#fff; font-weight:700; cursor:pointer;">⏹ Dừng & Phân tích</button>
@@ -554,7 +551,7 @@
                 <button type="button" class="price-btn" data-type="custom">✏️ Nhập giá</button>
             </div>
             <div class="info-note">
-                🤖 <strong>AI Ảnh & Giọng nói:</strong> Đọc được cả <strong>đơn giá từng mã</strong> khi nói/chụp ảnh, tự giữ giá setup tay của các mã còn lại và áp dụng trực tiếp vào bảng.
+                🤖 <strong>AI Ảnh & Giọng nói:</strong> Chuẩn hóa số thập phân (kg) cho cả iPhone, Android và PC. Đọc ảnh hóa đơn hoặc đọc miệng đơn hàng → xem trước & sửa nhanh trước khi áp dụng.
             </div>
         </div>
         <div class="card">
@@ -620,6 +617,7 @@ function formatNumber(num) {
     return Math.round(num).toLocaleString('vi-VN');
 }
 
+// Dùng cho ô nhập tay kiểu Việt Nam (vd: 150.000 hoặc 3,2)
 function parseVNNumber(str) {
     if (!str && str !== 0) return 0;
     let cleaned = str.toString().trim();
@@ -629,16 +627,12 @@ function parseVNNumber(str) {
     return isNaN(val) ? 0 : val;
 }
 
+// Dùng riêng cho số từ JSON AI (giữ nguyên dấu chấm thập phân 3.2, 11.5)
 function parseAINumber(val) {
     if (val === undefined || val === null || val === "") return 0;
     if (typeof val === "number") return isNaN(val) ? 0 : val;
-    let s = String(val).trim().toLowerCase();
-    // Hỗ trợ hậu tố k / nghìn / triệu nếu AI trả về dạng chuỗi
-    let mult = 1;
-    if (/\b(triệu|tr)\b/.test(s)) mult = 1000000;
-    else if (/(k|nghìn|ngàn)\b/.test(s)) mult = 1000;
-
-    s = s.replace(/\s+/g, "");
+    let s = String(val).trim().replace(/\s+/g, "");
+    // Nếu có cả dấu chấm và phẩy (vd 1.200,5 hoặc 1,200.5)
     if (s.includes(",") && s.includes(".")) {
         if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
             s = s.replace(/\./g, "").replace(",", ".");
@@ -650,8 +644,7 @@ function parseAINumber(val) {
     }
     s = s.replace(/[^0-9.-]/g, "");
     const num = parseFloat(s);
-    if (isNaN(num)) return 0;
-    return num * mult;
+    return isNaN(num) ? 0 : num;
 }
 
 function formatDecimal(num) {
@@ -677,7 +670,7 @@ const MASTER_PRODUCTS = [
 const productNameToId = {
     "thịt đùi": 0, "thit dui": 0, "thịt đùi heo": 0, "đùi heo": 0, "đùi": 0,
     "nạc đùi": 1, "nac dui": 1, "nạc đùi heo": 1,
-    "ba chỉ": 2, "ba chi": 2, "ba chỉ heo": 2, "thịt ba chỉ": 2, "ba rọi": 2, "bà chỉ": 2,
+    "ba chỉ": 2, "ba chi": 2, "ba chỉ heo": 2, "thịt ba chỉ": 2, "ba rọi": 2,
     "sườn non": 3, "suon non": 3, "sườn non heo": 3, "sườn": 3,
     "nạc dăm xay": 4, "nac dam xay": 4, "nạc đăm xay": 4, "nạc dăm": 4, "thịt xay": 4, "nạc xay": 4,
     "chân giò": 5, "chan gio": 5, "chân giò heo": 5, "giò heo": 5,
@@ -700,7 +693,7 @@ let aiDraftResult = {
     customerName: "",
     oldDebt: null,
     paidAmount: null,
-    items: [] // { productId, name, quantity, unitPrice }
+    items: []
 };
 
 function normalizeBaseUrl(url) {
@@ -788,7 +781,7 @@ Hãy phân tích kỹ đầu vào và trả về DUY NHẤT một JSON hợp l�
   "oldDebt": số_nợ_cũ_hoặc_null,
   "paidAmount": số_tiền_khách_đưa_hoặc_null,
   "items": [
-    { "productId": 2, "name": "Ba chỉ", "quantity": 3.2, "unitPrice": 100000 }
+    { "productId": 0, "name": "Thịt đùi", "quantity": 2.5 }
   ]
 }
 
@@ -796,15 +789,12 @@ DANH MỤC MẶT HÀNG CHUẨN (chỉ map về các id và tên sau):
 ${catalogStr}
 
 QUY TẮC BẮT BUỘC:
-1. Chuẩn hóa tên hàng về đúng tên trong danh sách và gán đúng productId tương ứng (VD: "ba chỉ", "bà chỉ", "ba rọi" -> id 2 "Ba chỉ"; "sườn" -> id 3 "Sườn non"; "thịt xay", "nạc dăm" -> id 4 "Nạc dăm xay"). Bỏ qua từ lặp/nhiễu kiểu "khách anh em" đầu câu khi nhận diện tên khách, nếu đọc "khách anh Nam" thì customerName là "Anh Nam".
+1. Chuẩn hóa tên hàng về đúng tên trong danh sách và gán đúng productId tương ứng (VD: "ba chỉ", "ba rọi" -> id 2 "Ba chỉ"; "sườn" -> id 3 "Sườn non"; "thịt xay", "nạc dăm" -> id 4 "Nạc dăm xay").
 2. ĐỌC KỸ SỐ THẬP PHÂN (KG):
    - Với giọng nói tiếng Việt: "3 kg hai" hoặc "3 ký 2" -> 3.2; "1 kg tám" hoặc "1 ký 8" -> 1.8; "2 ký rưỡi" -> 2.5; "nửa ký" -> 0.5.
    - Với ảnh hóa đơn viết tay: CHỈ lấy số ở cột Số lượng / Trọng lượng (kg) (thường nằm ngay sau tên hàng, giá trị từ 0.1 đến dưới 50, có dấu phẩy hoặc chấm như 11,5 -> 11.5; 3,5 -> 3.5). TUYỆT ĐỐI KHÔNG lấy cột Thành tiền (số tiền lớn bên phải) làm số lượng kg.
-3. ĐỌC ĐƠN GIÁ TỪNG MẶT HÀNG (unitPrice):
-   - Nếu có đọc hoặc ghi đơn giá riêng cho món nào (VD: "ba chỉ đơn giá 100.000", "giá 100k", "giá 80 nghìn"), quy đổi thành số nguyên VND (100000, 80000) và gán vào unitPrice của món đó.
-   - Nếu KHÔNG nhắc đơn giá cho món đó thì để unitPrice là null.
-4. Gom nhóm các mặt hàng trùng productId bằng cách cộng dồn quantity (nếu có unitPrice mới thì giữ unitPrice mới nhất > 0).
-5. Với tiền tệ (nợ cũ, khách đưa): quy đổi "500" (khi đi sau "nợ cũ" trong đơn thịt/heo) hoặc "500k" -> 500000; "1.000.000" -> 1000000. Nếu không nhắc tới thì để null.`;
+3. Nếu một mặt hàng xuất hiện nhiều dòng trên hóa đơn, hãy cộng dồn quantity của cùng productId.
+4. Với tiền tệ (nợ cũ, khách đưa): quy đổi "200k" -> 200000, "1 triệu 2" -> 1200000. Nếu không nhắc tới thì để null.`;
 }
 
 function extractJsonObject(rawText) {
@@ -925,29 +915,21 @@ function buildDraftFromParsed(parsed) {
     for (const item of rawItems) {
         const pid = resolveProductId(item.productId, item.name);
         const qty = parseAINumber(item.quantity);
-        let uPrice = (item.unitPrice !== null && item.unitPrice !== undefined && item.unitPrice !== "")
-            ? parseAINumber(item.unitPrice)
-            : null;
-        if (uPrice !== null && uPrice > 0 && uPrice < 1000) {
-            uPrice = uPrice * 1000; // Nếu AI trả "100" cho đơn giá 100k
-        }
         if (pid !== null && qty > 0) {
-            const prev = grouped.get(pid);
-            if (prev) {
-                prev.quantity = Math.round((prev.quantity + qty) * 100) / 100;
-                if (uPrice !== null && uPrice > 0) prev.unitPrice = uPrice;
-            } else {
-                grouped.set(pid, {
-                    productId: pid,
-                    name: MASTER_PRODUCTS.find(p => p.id === pid)?.name || "Mặt hàng",
-                    quantity: Math.round(qty * 100) / 100,
-                    unitPrice: (uPrice !== null && uPrice > 0) ? uPrice : null
-                });
-            }
+            grouped.set(pid, (grouped.get(pid) || 0) + qty);
         }
     }
 
-    const items = Array.from(grouped.values());
+    const items = [];
+    for (const [pid, qty] of grouped.entries()) {
+        const prod = MASTER_PRODUCTS.find(p => p.id === pid);
+        items.push({
+            productId: pid,
+            name: prod ? prod.name : "Mặt hàng",
+            quantity: Math.round(qty * 100) / 100
+        });
+    }
+
     const cust = typeof parsed.customerName === "string" ? parsed.customerName.trim() : "";
     const oldD = parsed.oldDebt !== null && parsed.oldDebt !== undefined && parsed.oldDebt !== ""
         ? parseAINumber(parsed.oldDebt)
@@ -975,36 +957,24 @@ function renderAIDraftPreview(draft, usedProvider) {
     }
 
     if (draft.items.length > 0) {
-        let rowsHtml = draft.items.map((it, i) => {
-            const effectivePrice = (it.unitPrice !== null && it.unitPrice > 0)
-                ? it.unitPrice
-                : getProductPrice(it.productId);
-            const priceTag = (it.unitPrice !== null && it.unitPrice > 0)
-                ? `<span style="color:#059669; font-size:10px; font-weight:700;">Giá mới</span>`
-                : `<span style="color:#64748b; font-size:10px;">Giá cũ</span>`;
-            return `
+        let rowsHtml = draft.items.map((it, i) => `
             <tr>
                 <td>
                     <select class="ai-draft-prod" data-i="${i}" style="width:100%; padding:4px; border-radius:6px; border:1px solid #cbd5e1;">
                         ${MASTER_PRODUCTS.map(p => `<option value="${p.id}" ${p.id === it.productId ? "selected" : ""}>${p.name}</option>`).join("")}
                     </select>
                 </td>
-                <td style="width:76px;">
+                <td style="width:95px;">
                     <input type="text" class="ai-draft-qty" data-i="${i}" value="${formatDecimal(it.quantity)}" style="width:100%; padding:4px; text-align:right; border-radius:6px; border:1px solid #cbd5e1; font-family:monospace;">
                 </td>
-                <td style="width:105px;">
-                    <input type="text" class="ai-draft-price" data-i="${i}" value="${formatNumber(effectivePrice)}" style="width:100%; padding:4px; text-align:right; border-radius:6px; border:1px solid #cbd5e1; font-family:monospace;">
-                    <div style="text-align:right;">${priceTag}</div>
-                </td>
-                <td style="width:30px; text-align:center;">
-                    <button type="button" class="ai-draft-del" data-i="${i}" style="border:none; background:#fee2e2; color:#dc2626; border-radius:6px; padding:4px 6px; cursor:pointer; font-weight:bold;">✕</button>
+                <td style="width:32px; text-align:center;">
+                    <button type="button" class="ai-draft-del" data-i="${i}" style="border:none; background:#fee2e2; color:#dc2626; border-radius:6px; padding:4px 7px; cursor:pointer; font-weight:bold;">✕</button>
                 </td>
             </tr>
-        `;
-        }).join("");
+        `).join("");
 
         itemsPreviewDiv.innerHTML = `${metaHtml}<strong>📋 Kết quả bóc tách (có thể sửa trước khi áp dụng):</strong>
-            <table><thead><tr><th>Mặt hàng</th><th style="text-align:right;">SL (kg)</th><th style="text-align:right;">Đơn giá</th><th></th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+            <table><thead><tr><th>Mặt hàng</th><th style="text-align:right;">SL (kg)</th><th></th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
         itemsPreviewDiv.style.display = "block";
         applyModeBox.style.display = "block";
         applyBtn.style.display = "inline-block";
@@ -1015,21 +985,12 @@ function renderAIDraftPreview(draft, usedProvider) {
                 const pid = parseInt(this.value);
                 aiDraftResult.items[idx].productId = pid;
                 aiDraftResult.items[idx].name = MASTER_PRODUCTS.find(p => p.id === pid)?.name || "";
-                renderAIDraftPreview(aiDraftResult, usedProvider);
             };
         });
         itemsPreviewDiv.querySelectorAll(".ai-draft-qty").forEach(inp => {
             inp.onchange = function () {
                 const idx = parseInt(this.dataset.i);
                 aiDraftResult.items[idx].quantity = parseVNNumber(this.value);
-            };
-        });
-        itemsPreviewDiv.querySelectorAll(".ai-draft-price").forEach(inp => {
-            inp.onchange = function () {
-                const idx = parseInt(this.dataset.i);
-                const val = parseVNNumber(this.value);
-                aiDraftResult.items[idx].unitPrice = val > 0 ? val : null;
-                renderAIDraftPreview(aiDraftResult, usedProvider);
             };
         });
         itemsPreviewDiv.querySelectorAll(".ai-draft-del").forEach(btn => {
@@ -1052,6 +1013,7 @@ function renderAIDraftPreview(draft, usedProvider) {
     }
 }
 
+// Tăng độ nét ảnh lên 2048px để đọc rõ chữ viết tay và dấu phẩy thập phân
 function compressImageFile(file, maxWidth = 2048, quality = 0.92) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1155,6 +1117,7 @@ async function processVoiceTranscript(transcript) {
     }
 }
 
+// Ghi âm tương thích iPhone (audio/mp4) và Android/Dell (audio/webm)
 let mediaRecorder = null;
 let audioChunks = [];
 
@@ -1219,7 +1182,7 @@ async function startAudioRecording() {
         mediaRecorder.start();
         document.getElementById("recordAudioBtn").disabled = true;
         document.getElementById("stopAudioBtn").disabled = false;
-        document.getElementById("voiceLiveStatus").innerHTML = `<span class="recording-dot"></span>Đang ghi âm... Đọc rõ tên hàng, số kg, đơn giá, nợ cũ hoặc tiền khách đưa.`;
+        document.getElementById("voiceLiveStatus").innerHTML = `<span class="recording-dot"></span>Đang ghi âm... Đọc rõ tên hàng, số kg, nợ cũ hoặc tiền khách đưa.`;
     } catch (err) {
         alert("Không mở được micro: " + err.message);
     }
@@ -1286,23 +1249,6 @@ function applyAIToTable() {
         document.getElementById("oldDebtInput").value = formatNumber(oldDebt);
     }
 
-    // Áp dụng đơn giá mới (nếu có) nhưng vẫn giữ nguyên giá setup tay của các mặt hàng khác
-    const itemsWithNewPrice = (d.items || []).filter(it => it.unitPrice !== null && it.unitPrice > 0);
-    if (itemsWithNewPrice.length > 0) {
-        if (currentPriceType !== "custom") {
-            MASTER_PRODUCTS.forEach(p => {
-                if (customPrices[p.id] === undefined) {
-                    customPrices[p.id] = currentPriceType === "si" ? p.priceSi : p.priceLe;
-                }
-            });
-        }
-        for (const it of itemsWithNewPrice) {
-            customPrices[it.productId] = it.unitPrice;
-        }
-        currentPriceType = "custom";
-        document.querySelectorAll('.price-btn').forEach(b => b.classList.toggle('active', b.dataset.type === "custom"));
-    }
-
     if (d.items.length > 0) {
         const mode = document.querySelector('input[name="applyMode"]:checked')?.value || "replace";
         if (mode === "merge") {
@@ -1333,9 +1279,7 @@ function applyAIToTable() {
     updateTotals();
     saveData();
 
-    alert(itemsWithNewPrice.length > 0
-        ? `✅ Đã áp dụng đơn hàng & cập nhật giá mới cho ${itemsWithNewPrice.length} mặt hàng (giữ nguyên các giá đã cài trước đó)!`
-        : "✅ Đã áp dụng dữ liệu AI vào đơn hàng!");
+    alert("✅ Đã áp dụng dữ liệu AI vào đơn hàng!");
     document.getElementById("aiModal").style.display = "none";
     aiDraftResult = { customerName: "", oldDebt: null, paidAmount: null, items: [] };
     document.getElementById("applyAiBtn").style.display = "none";
@@ -1446,7 +1390,7 @@ function renderProductRows() {
         h += `<tr>
             <td><select class="product-select" data-idx="${idx}">${MASTER_PRODUCTS.map(p => `<option value="${p.id}" ${r.productId === p.id ? 'selected' : ''}>${p.id + 1}. ${p.name}</option>`).join('')}</select></td>
             <td><input type="text" class="qty-input" data-idx="${idx}" value="${formatDecimal(qty)}" style="text-align:right; width:100px;"></td>
-            <td>${currentPriceType === "custom" ? `<input type="text" class="price-custom" data-idx="${idx}" value="${formatNumber(customPrices[r.productId] !== undefined ? customPrices[r.productId] : price)}" style="text-align:right; width:120px;">` : `<div class="price-display">${formatNumber(price)} ₫</div>`}</td>
+            <td>${currentPriceType === "custom" ? `<input type="text" class="price-custom" data-idx="${idx}" value="${formatNumber(customPrices[r.productId] || price)}" style="text-align:right; width:120px;">` : `<div class="price-display">${formatNumber(price)} ₫</div>`}</td>
             <td><div class="total-money">${formatNumber(merchValue)} ₫</div></td>
             <td><input type="text" class="paid-input" data-idx="${idx}" value="${formatNumber(paid)}" style="text-align:right; width:120px;"></td>
         </tr>`;
@@ -1480,6 +1424,7 @@ function renderProductRows() {
 
 function setPriceType(t) {
     currentPriceType = t;
+    if (t !== "custom") customPrices = {};
     document.querySelectorAll('.price-btn').forEach(b => b.classList.toggle('active', b.dataset.type === t));
     renderProductRows(); updateTotals(); saveData();
 }
