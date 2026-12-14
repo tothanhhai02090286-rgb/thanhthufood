@@ -557,7 +557,7 @@
                 <button type="button" class="price-btn" data-type="custom">✏️ Nhập giá</button>
             </div>
             <div class="info-note">
-                💼 <strong>Giá sỉ riêng từng khách:</strong> Chọn khách hàng sẽ tự áp dụng giá riêng của khách đó (món chưa có giá riêng tự dùng giá sỉ chung). Sửa đơn giá hoặc bấm <strong>💼 Lưu giá khách</strong> sẽ tự lưu theo tên khách. Khi dùng <em>💬 Nói thành chữ</em>, nhớ nói <strong>"xong"</strong> ở cuối.
+                💼 <strong>Giá sỉ riêng từng khách:</strong> Chọn hoặc nhập tên khách đã lưu sẽ tự chuyển về bảng giá riêng của khách đó. Sửa đơn giá hoặc bấm <strong>💼 Lưu giá khách</strong> sẽ tự lưu theo tên khách. Khi dùng <em>💬 Nói thành chữ</em>, nhớ nói <strong>"xong"</strong> ở cuối.
             </div>
         </div>
         <div class="card">
@@ -728,7 +728,7 @@ let orderRows = [{ productId: 0, quantity: 0, paidAmount: 0 }];
 let currentPriceType = "le";
 let customPrices = {};
 let transactionHistory = [];
-let customerList = []; // [{ name, phone, prices: { [pid]: price } }]
+let customerList = [];
 let pendingDeleteAction = null;
 let pendingDeleteTransId = null;
 let oldDebt = 0;
@@ -784,6 +784,32 @@ function applyCustomerPriceSheet(custName) {
     currentPriceType = hasSpecific ? "custom" : "si";
     document.querySelectorAll('.price-btn').forEach(b => b.classList.toggle('active', b.dataset.type === currentPriceType));
     return hasSpecific;
+}
+
+function syncCustomerByTypedName({ fillPhoneIfEmpty = true, persist = true } = {}) {
+    const nameInput = document.getElementById("customerName");
+    const phoneInput = document.getElementById("customerPhone");
+    const selectEl = document.getElementById("customerSelect");
+    if (!nameInput) return false;
+
+    const typedName = nameInput.value.trim();
+    const matchedIdx = findCustomerIndexByName(typedName);
+
+    if (matchedIdx !== -1) {
+        const cust = customerList[matchedIdx];
+        if (selectEl) selectEl.value = String(matchedIdx);
+        if (fillPhoneIfEmpty && cust.phone && phoneInput && !phoneInput.value.trim()) {
+            phoneInput.value = cust.phone;
+        }
+        applyCustomerPriceSheet(cust.name);
+        renderProductRows();
+        updateTotals();
+        if (persist) saveData();
+        return true;
+    } else if (selectEl) {
+        selectEl.value = "";
+    }
+    return false;
 }
 
 function saveCurrentOrderPricesToCustomer(showAlert = true) {
@@ -1950,6 +1976,22 @@ let oldDebtInput = document.getElementById("oldDebtInput");
 oldDebtInput.onfocus = function () { this.value = parseVNNumber(this.value).toString(); };
 oldDebtInput.onblur = function () { oldDebt = parseVNNumber(this.value); this.value = formatNumber(oldDebt); updateTotals(); saveData(); };
 oldDebtInput.onkeypress = function (e) { if (e.key === 'Enter') this.blur(); };
+
+const customerNameInput = document.getElementById("customerName");
+customerNameInput.addEventListener("input", function () {
+    syncCustomerByTypedName({ fillPhoneIfEmpty: true, persist: true });
+});
+customerNameInput.addEventListener("change", function () {
+    syncCustomerByTypedName({ fillPhoneIfEmpty: true, persist: true });
+});
+customerNameInput.addEventListener("blur", function () {
+    syncCustomerByTypedName({ fillPhoneIfEmpty: true, persist: true });
+});
+customerNameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+        syncCustomerByTypedName({ fillPhoneIfEmpty: true, persist: true });
+    }
+});
 
 document.querySelectorAll('.price-btn').forEach(btn => btn.onclick = () => setPriceType(btn.dataset.type));
 document.getElementById("exportBtn").onclick = exportInvoice;
