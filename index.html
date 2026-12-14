@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="vi">
-<head>
+<html lang="vi"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Thanh Thư Food - AI Ảnh & Giọng Nói</title>
+    <title>Thanh Thư Food - AI Ảnh &amp; Giọng Nói</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -266,7 +265,7 @@
             overflow: auto;
             padding: 20px;
             width: 100%;
-            max-width: 560px;
+            max-width: 580px;
             margin: auto;
             text-align: center;
         }
@@ -348,7 +347,7 @@
             transition: width 0.3s;
         }
         .ai-items-preview {
-            max-height: 240px;
+            max-height: 260px;
             overflow-y: auto;
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -401,12 +400,12 @@
 <body>
 <div class="app-container">
     <!-- Modal AI (Ảnh & Giọng nói & Cấu hình FreeLLMAPI / Gemini) -->
-    <div class="ai-modal" id="aiModal">
+    <div class="ai-modal" id="aiModal" style="display: none;">
         <div class="ai-content">
-            <h3 id="aiModalTitle">🤖 TRỢ LÝ AI NHẬP LIỆU <span class="model-badge" id="modelBadge">Gemini 3.5 Flash</span></h3>
+            <h3 id="aiModalTitle">🤖 TRỢ LÝ AI NHẬP LIỆU <span class="model-badge" id="modelBadge">gemini-3.5-flash</span></h3>
 
             <div class="config-box">
-                <div style="font-weight: 800; margin-bottom: 6px; color: #0f172a;">⚙️ Nguồn AI & Cấu hình</div>
+                <div style="font-weight: 800; margin-bottom: 6px; color: #0f172a;">⚙️ Nguồn AI &amp; Cấu hình</div>
                 <div class="config-grid">
                     <div>
                         <label style="font-weight:700;">Nhà cung cấp ưu tiên:</label>
@@ -424,7 +423,7 @@
                     </div>
                 </div>
                 <label style="font-weight:700;">Gemini API Key (aistudio.google.com/apikey):</label>
-                <input type="password" id="apiKeyInput" class="api-input" placeholder="Dán Gemini API key vào đây...">
+                <input type="password" id="apiKeyInput" class="api-input" placeholder="Nhập Gemini API Key...">
 
                 <details style="margin-top:6px;">
                     <summary style="cursor:pointer; font-weight:700; color:#475569;">Tuỳ chọn FreeLLMAPI (nếu dùng gateway riêng)</summary>
@@ -436,47 +435,47 @@
                     <label style="font-weight:700;">FreeLLMAPI Base URL:</label>
                     <input type="text" id="freeBaseUrlInput" class="api-input" placeholder="https://.../v1">
                     <label style="font-weight:700;">FreeLLMAPI Key:</label>
-                    <input type="password" id="freeApiKeyInput" class="api-input" placeholder="Dán FreeLLMAPI key vào đây...">
+                    <input type="password" id="freeApiKeyInput" class="api-input" placeholder="Nhập FreeLLMAPI Key...">
                 </details>
 
                 <button type="button" id="saveApiKeyBtn" style="margin-top: 8px; padding: 8px 16px; background: #10b981; color: white; border: none; border-radius: 12px; font-weight:700; cursor:pointer;">💾 Lưu cấu hình AI</button>
             </div>
 
             <!-- Khu vực nhập ẢNH -->
-            <div id="imageModeSection">
+            <div id="imageModeSection" style="display: none;">
                 <label style="font-weight:700; display:block; text-align:left; margin-top:8px;">📷 Chọn / chụp ảnh hóa đơn (nên chụp thẳng, cận bảng):</label>
                 <input type="file" id="aiFileInput" accept="image/*" style="margin: 8px 0;">
                 <div id="aiPreview"></div>
             </div>
 
             <!-- Khu vực nhập GIỌNG NÓI -->
-            <div id="voiceModeSection" style="display:none; text-align:left; margin-top:8px;">
-                <div style="font-weight:700; margin-bottom:6px;">🎙️ Đọc chốt đơn (VD: "Khách anh Nam, ba chỉ 3 ký 2, sườn non 1 ký 8, nợ cũ 200k, khách đưa 500k"):</div>
+            <div id="voiceModeSection" style="display: block; text-align: left; margin-top: 8px;">
+                <div style="font-weight:700; margin-bottom:6px;">🎙️ Đọc chốt đơn &amp; kết thúc bằng chữ <b>"xong"</b> (VD: <i>"Khách anh Nam, ba chỉ 3 ký 2 giá 145k, nợ cũ 200k xong"</i>):</div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                     <button type="button" id="recordAudioBtn" style="padding:10px 14px; border:none; border-radius:12px; background:#dc2626; color:#fff; font-weight:700; cursor:pointer;">🔴 Bắt đầu ghi âm</button>
-                    <button type="button" id="stopAudioBtn" disabled style="padding:10px 14px; border:none; border-radius:12px; background:#475569; color:#fff; font-weight:700; cursor:pointer;">⏹ Dừng & Phân tích</button>
+                    <button type="button" id="stopAudioBtn" disabled="" style="padding:10px 14px; border:none; border-radius:12px; background:#475569; color:#fff; font-weight:700; cursor:pointer;">⏹ Dừng &amp; Phân tích</button>
                     <button type="button" id="liveSpeechBtn" style="padding:10px 14px; border:none; border-radius:12px; background:#0284c7; color:#fff; font-weight:700; cursor:pointer;">💬 Nói thành chữ (Mic)</button>
                 </div>
                 <div id="voiceLiveStatus" style="font-size:12px; color:#b91c1c; font-weight:700; margin-bottom:6px;"></div>
-                <textarea id="voiceTranscriptInput" rows="3" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:13px;" placeholder="Nội dung giọng nói sẽ hiện ở đây (bạn cũng có thể gõ/sửa trực tiếp rồi bấm Phân tích)..."></textarea>
+                <textarea id="voiceTranscriptInput" rows="3" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:13px;" placeholder="Nói thành chữ sẽ tự phân tích khi bạn đọc chữ 'xong' ở cuối. Nếu ngắt quãng chưa nói 'xong', bạn có thể nói tiếp hoặc bấm nút Phân tích bên dưới..."></textarea>
                 <button type="button" id="parseTextBtn" style="margin-top:8px; padding:8px 14px; border:none; border-radius:12px; background:#7c3aed; color:#fff; font-weight:700; cursor:pointer;">✨ Phân tích nội dung chữ này</button>
             </div>
 
-            <div class="ai-progress" id="aiProgress" style="display:none;">
-                <div class="ai-progress-bar" id="aiProgressBar"></div>
+            <div class="ai-progress" id="aiProgress" style="display: none;">
+                <div class="ai-progress-bar" id="aiProgressBar" style="width: 0%;"></div>
             </div>
             <div id="aiStatus" style="font-size: 12px; color: #334155; font-weight:600; margin-top:6px;"></div>
-            <div id="aiItemsPreview" class="ai-items-preview" style="display:none;"></div>
+            <div id="aiItemsPreview" class="ai-items-preview" style="display: none;"></div>
 
-            <div id="applyModeBox" style="display:none; text-align:left; font-size:12px; background:#f1f5f9; padding:8px 12px; border-radius:12px; margin-top:8px;">
+            <div id="applyModeBox" style="display: none; text-align: left; font-size: 12px; background: rgb(241, 245, 249); padding: 8px 12px; border-radius: 12px; margin-top: 8px;">
                 <strong>Cách áp dụng mặt hàng:</strong>
-                <label style="margin-left:10px; cursor:pointer;"><input type="radio" name="applyMode" value="replace" checked> Thay thế bảng hiện tại</label>
+                <label style="margin-left:10px; cursor:pointer;"><input type="radio" name="applyMode" value="replace" checked=""> Thay thế bảng hiện tại</label>
                 <label style="margin-left:10px; cursor:pointer;"><input type="radio" name="applyMode" value="merge"> Cộng dồn vào bảng hiện tại</label>
             </div>
 
             <div class="confirm-actions">
                 <button type="button" class="btn btn-secondary" id="closeAiBtn">ĐÓNG</button>
-                <button type="button" class="btn btn-primary" id="applyAiBtn" style="display:none;">📥 ÁP DỤNG VÀO BẢNG</button>
+                <button type="button" class="btn btn-primary" id="applyAiBtn" style="display: none;">📥 ÁP DỤNG VÀO BẢNG</button>
             </div>
         </div>
     </div>
@@ -484,7 +483,7 @@
     <div class="export-modal" id="exportModal">
         <div class="export-content">
             <h3 id="modalTitle">📋 Xuất dữ liệu</h3>
-            <textarea class="export-textarea" id="exportTextarea" readonly></textarea>
+            <textarea class="export-textarea" id="exportTextarea" readonly=""></textarea>
             <div class="export-actions">
                 <button type="button" class="btn btn-secondary" id="closeModalBtn">ĐÓNG</button>
                 <button type="button" class="btn btn-primary" id="copyExportBtn">📋 COPY</button>
@@ -518,7 +517,7 @@
     <div class="header">
         <h1>🍖 THANH THƯ FOOD</h1>
         <div class="header-right">
-            <div class="header-badge">🤖 AI Ảnh & Giọng Nói</div>
+            <div class="header-badge">🤖 AI Ảnh &amp; Giọng Nói</div>
             <button type="button" class="copy-source-btn" id="copyFullSourceBtn">📋 COPY CODE APP</button>
         </div>
     </div>
@@ -527,9 +526,7 @@
         <div class="card">
             <div class="card-title">📋 THÔNG TIN HÓA ĐƠN</div>
             <div class="customer-row">
-                <select id="customerSelect">
-                    <option value="">-- Chọn khách hàng đã lưu --</option>
-                </select>
+                <select id="customerSelect"><option value="">-- Chọn khách hàng đã lưu --</option></select>
                 <button type="button" class="save-customer-btn" id="saveCustomerBtn">💾 LƯU KHÁCH</button>
                 <button type="button" class="ai-btn" id="openAiBtn">🤖 AI ẢNH</button>
                 <button type="button" class="voice-btn" id="openVoiceBtn">🎙️ AI GIỌNG NÓI</button>
@@ -538,7 +535,7 @@
                 <input type="text" id="customerName" placeholder="Tên khách hàng" value="Khách lẻ">
                 <input type="text" id="customerPhone" placeholder="Số điện thoại">
             </div>
-            <div class="customer-list-info" id="customerCountInfo"></div>
+            <div class="customer-list-info" id="customerCountInfo">📒 Đã lưu 0 khách hàng.</div>
 
             <div class="old-debt-row">
                 <label>📌 Nợ cũ (đầu kỳ) - Số tiền khách đang nợ từ hôm trước</label>
@@ -551,7 +548,7 @@
                 <button type="button" class="price-btn" data-type="custom">✏️ Nhập giá</button>
             </div>
             <div class="info-note">
-                🤖 <strong>AI Ảnh & Giọng nói:</strong> Chuẩn hóa số thập phân (kg) cho cả iPhone, Android và PC. Đọc ảnh hóa đơn hoặc đọc miệng đơn hàng → xem trước & sửa nhanh trước khi áp dụng.
+                🤖 <strong>AI Ảnh &amp; Giọng nói:</strong> Khi dùng <em>💬 Nói thành chữ</em>, đọc xong nhớ nói <strong>"xong"</strong> ở cuối để tự động phân tích (không chạy nhầm khi dừng nghỉ giữa chừng).
             </div>
         </div>
         <div class="card">
@@ -578,7 +575,7 @@
             </table>
         </div>
         <div class="action-buttons">
-            <button type="button" class="btn btn-primary" id="exportBtn">📎 XUẤT HÓA ĐƠN & LƯU</button>
+            <button type="button" class="btn btn-primary" id="exportBtn">📎 XUẤT HÓA ĐƠN &amp; LƯU</button>
             <button type="button" class="btn btn-secondary" id="resetBtn">🔄 XÓA TẤT CẢ</button>
         </div>
     </div>
@@ -605,7 +602,7 @@
 
     <div class="card card-full">
         <div class="card-title">📜 LỊCH SỬ GIAO DỊCH</div>
-        <div id="historyList" style="max-height: 350px; overflow-y: auto;"></div>
+        <div id="historyList" style="max-height: 350px; overflow-y: auto;"><div style="padding:30px;text-align:center">Chưa có giao dịch</div></div>
         <button type="button" class="btn btn-info" id="clearHistoryBtn" style="margin-top:12px;">🗑 Xóa toàn bộ lịch sử</button>
     </div>
 </div>
@@ -617,7 +614,6 @@ function formatNumber(num) {
     return Math.round(num).toLocaleString('vi-VN');
 }
 
-// Dùng cho ô nhập tay kiểu Việt Nam (vd: 150.000 hoặc 3,2)
 function parseVNNumber(str) {
     if (!str && str !== 0) return 0;
     let cleaned = str.toString().trim();
@@ -627,12 +623,10 @@ function parseVNNumber(str) {
     return isNaN(val) ? 0 : val;
 }
 
-// Dùng riêng cho số từ JSON AI (giữ nguyên dấu chấm thập phân 3.2, 11.5)
 function parseAINumber(val) {
     if (val === undefined || val === null || val === "") return 0;
     if (typeof val === "number") return isNaN(val) ? 0 : val;
     let s = String(val).trim().replace(/\s+/g, "");
-    // Nếu có cả dấu chấm và phẩy (vd 1.200,5 hoặc 1,200.5)
     if (s.includes(",") && s.includes(".")) {
         if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
             s = s.replace(/\./g, "").replace(",", ".");
@@ -645,6 +639,22 @@ function parseAINumber(val) {
     s = s.replace(/[^0-9.-]/g, "");
     const num = parseFloat(s);
     return isNaN(num) ? 0 : num;
+}
+
+function parseAIPrice(val) {
+    if (val === undefined || val === null || val === "") return null;
+    if (typeof val === "number") {
+        if (isNaN(val) || val <= 0) return null;
+        return val > 0 && val < 2000 ? Math.round(val * 1000) : Math.round(val);
+    }
+    let s = String(val).toLowerCase().trim();
+    let mult = 1;
+    if (/(k|ngàn|nghìn)\b/.test(s)) mult = 1000;
+    if (/(tr|triệu)\b/.test(s)) mult = 1000000;
+    let num = parseAINumber(s);
+    if (!num || num <= 0) return null;
+    if (mult === 1 && num < 2000) mult = 1000;
+    return Math.round(num * mult);
 }
 
 function formatDecimal(num) {
@@ -773,7 +783,7 @@ async function fetchFreeLLMModels() {
 }
 
 function getOrderExtractionPrompt(modeLabel) {
-    const catalogStr = MASTER_PRODUCTS.map(p => `- id ${p.id}: "${p.name}"`).join("\n");
+    const catalogStr = MASTER_PRODUCTS.map(p => `- id ${p.id}: "${p.name}" (lẻ ${p.priceLe}, sỉ ${p.priceSi})`).join("\n");
     return `Bạn là trợ lý bóc tách đơn hàng cho cửa hàng thực phẩm Thanh Thư Food (${modeLabel}).
 Hãy phân tích kỹ đầu vào và trả về DUY NHẤT một JSON hợp lệ (không markdown, không giải thích thêm) theo cấu trúc:
 {
@@ -781,7 +791,7 @@ Hãy phân tích kỹ đầu vào và trả về DUY NHẤT một JSON hợp l�
   "oldDebt": số_nợ_cũ_hoặc_null,
   "paidAmount": số_tiền_khách_đưa_hoặc_null,
   "items": [
-    { "productId": 0, "name": "Thịt đùi", "quantity": 2.5 }
+    { "productId": 2, "name": "Ba chỉ", "quantity": 3.2, "unitPrice": 145000 }
   ]
 }
 
@@ -793,8 +803,10 @@ QUY TẮC BẮT BUỘC:
 2. ĐỌC KỸ SỐ THẬP PHÂN (KG):
    - Với giọng nói tiếng Việt: "3 kg hai" hoặc "3 ký 2" -> 3.2; "1 kg tám" hoặc "1 ký 8" -> 1.8; "2 ký rưỡi" -> 2.5; "nửa ký" -> 0.5.
    - Với ảnh hóa đơn viết tay: CHỈ lấy số ở cột Số lượng / Trọng lượng (kg) (thường nằm ngay sau tên hàng, giá trị từ 0.1 đến dưới 50, có dấu phẩy hoặc chấm như 11,5 -> 11.5; 3,5 -> 3.5). TUYỆT ĐỐI KHÔNG lấy cột Thành tiền (số tiền lớn bên phải) làm số lượng kg.
-3. Nếu một mặt hàng xuất hiện nhiều dòng trên hóa đơn, hãy cộng dồn quantity của cùng productId.
-4. Với tiền tệ (nợ cũ, khách đưa): quy đổi "200k" -> 200000, "1 triệu 2" -> 1200000. Nếu không nhắc tới thì để null.`;
+3. ĐƠN GIÁ MỚI (unitPrice):
+   - Nếu có nhắc tới giá bán/đơn giá của mặt hàng đó (VD: "giá 145k", "bán 180 ngàn", "đơn giá 122.000", hoặc trên hóa đơn có cột đơn giá rõ ràng), quy đổi thành số nguyên VNĐ (VD: 145000). Nếu không nhắc tới giá mới cho món đó, để null.
+4. Nếu một mặt hàng xuất hiện nhiều dòng, hãy cộng dồn quantity của cùng productId (và giữ unitPrice mới nhất nếu có).
+5. Với tiền tệ (nợ cũ, khách đưa): quy đổi "200k" -> 200000, "1 triệu 2" -> 1200000. Nếu không nhắc tới thì để null.`;
 }
 
 function extractJsonObject(rawText) {
@@ -915,18 +927,23 @@ function buildDraftFromParsed(parsed) {
     for (const item of rawItems) {
         const pid = resolveProductId(item.productId, item.name);
         const qty = parseAINumber(item.quantity);
-        if (pid !== null && qty > 0) {
-            grouped.set(pid, (grouped.get(pid) || 0) + qty);
+        const unitPrice = parseAIPrice(item.unitPrice ?? item.price);
+        if (pid !== null && (qty > 0 || unitPrice !== null)) {
+            const prev = grouped.get(pid) || { productId: pid, quantity: 0, unitPrice: null };
+            prev.quantity = Math.round((prev.quantity + Math.max(0, qty)) * 100) / 100;
+            if (unitPrice !== null) prev.unitPrice = unitPrice;
+            grouped.set(pid, prev);
         }
     }
 
     const items = [];
-    for (const [pid, qty] of grouped.entries()) {
+    for (const [pid, entry] of grouped.entries()) {
         const prod = MASTER_PRODUCTS.find(p => p.id === pid);
         items.push({
             productId: pid,
             name: prod ? prod.name : "Mặt hàng",
-            quantity: Math.round(qty * 100) / 100
+            quantity: entry.quantity,
+            unitPrice: entry.unitPrice
         });
     }
 
@@ -964,8 +981,11 @@ function renderAIDraftPreview(draft, usedProvider) {
                         ${MASTER_PRODUCTS.map(p => `<option value="${p.id}" ${p.id === it.productId ? "selected" : ""}>${p.name}</option>`).join("")}
                     </select>
                 </td>
-                <td style="width:95px;">
+                <td style="width:80px;">
                     <input type="text" class="ai-draft-qty" data-i="${i}" value="${formatDecimal(it.quantity)}" style="width:100%; padding:4px; text-align:right; border-radius:6px; border:1px solid #cbd5e1; font-family:monospace;">
+                </td>
+                <td style="width:95px;">
+                    <input type="text" class="ai-draft-price" data-i="${i}" value="${it.unitPrice ? formatNumber(it.unitPrice) : ""}" placeholder="Mặc định" style="width:100%; padding:4px; text-align:right; border-radius:6px; border:1px solid #fde68a; background:#fffbeb; font-family:monospace;">
                 </td>
                 <td style="width:32px; text-align:center;">
                     <button type="button" class="ai-draft-del" data-i="${i}" style="border:none; background:#fee2e2; color:#dc2626; border-radius:6px; padding:4px 7px; cursor:pointer; font-weight:bold;">✕</button>
@@ -974,7 +994,7 @@ function renderAIDraftPreview(draft, usedProvider) {
         `).join("");
 
         itemsPreviewDiv.innerHTML = `${metaHtml}<strong>📋 Kết quả bóc tách (có thể sửa trước khi áp dụng):</strong>
-            <table><thead><tr><th>Mặt hàng</th><th style="text-align:right;">SL (kg)</th><th></th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+            <table><thead><tr><th>Mặt hàng</th><th style="text-align:right;">SL (kg)</th><th style="text-align:right;">Giá mới (₫)</th><th></th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
         itemsPreviewDiv.style.display = "block";
         applyModeBox.style.display = "block";
         applyBtn.style.display = "inline-block";
@@ -991,6 +1011,14 @@ function renderAIDraftPreview(draft, usedProvider) {
             inp.onchange = function () {
                 const idx = parseInt(this.dataset.i);
                 aiDraftResult.items[idx].quantity = parseVNNumber(this.value);
+            };
+        });
+        itemsPreviewDiv.querySelectorAll(".ai-draft-price").forEach(inp => {
+            inp.onchange = function () {
+                const idx = parseInt(this.dataset.i);
+                const parsedP = parseAIPrice(this.value);
+                aiDraftResult.items[idx].unitPrice = parsedP;
+                this.value = parsedP ? formatNumber(parsedP) : "";
             };
         });
         itemsPreviewDiv.querySelectorAll(".ai-draft-del").forEach(btn => {
@@ -1013,7 +1041,6 @@ function renderAIDraftPreview(draft, usedProvider) {
     }
 }
 
-// Tăng độ nét ảnh lên 2048px để đọc rõ chữ viết tay và dấu phẩy thập phân
 function compressImageFile(file, maxWidth = 2048, quality = 0.92) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1104,7 +1131,7 @@ async function processVoiceTranscript(transcript) {
 
     try {
         const { parsed, usedProvider } = await runOrderAI({
-            promptText: `${getOrderExtractionPrompt("Giọng nói chốt đơn")}\n\nNỘI DUNG ĐỌC:\n"${text}"`
+            promptText: `${getOrderExtractionPrompt("Giọng nói / chữ chốt đơn")}\n\nNỘI DUNG ĐỌC:\n"${text}"`
         });
         progressBar.style.width = "100%";
         const draft = buildDraftFromParsed(parsed);
@@ -1117,7 +1144,6 @@ async function processVoiceTranscript(transcript) {
     }
 }
 
-// Ghi âm tương thích iPhone (audio/mp4) và Android/Dell (audio/webm)
 let mediaRecorder = null;
 let audioChunks = [];
 
@@ -1182,7 +1208,7 @@ async function startAudioRecording() {
         mediaRecorder.start();
         document.getElementById("recordAudioBtn").disabled = true;
         document.getElementById("stopAudioBtn").disabled = false;
-        document.getElementById("voiceLiveStatus").innerHTML = `<span class="recording-dot"></span>Đang ghi âm... Đọc rõ tên hàng, số kg, nợ cũ hoặc tiền khách đưa.`;
+        document.getElementById("voiceLiveStatus").innerHTML = `<span class="recording-dot"></span>Đang ghi âm... Đọc rõ tên hàng, số kg, giá mới (nếu có), nợ cũ hoặc tiền khách đưa.`;
     } catch (err) {
         alert("Không mở được micro: " + err.message);
     }
@@ -1197,40 +1223,89 @@ function stopAudioRecording() {
     document.getElementById("voiceLiveStatus").innerText = "";
 }
 
+// Dấu hiệu kết thúc đọc: từ "xong" ở cuối chuỗi (hoặc đứng riêng cuối câu)
+function hasEndKeywordXong(rawText) {
+    const normalized = (rawText || "")
+        .toLowerCase()
+        .replace(/[.,!?;:]+$/g, "")
+        .trim();
+    return /(?:^|\s)xong$/i.test(normalized);
+}
+
+function stripTrailingXong(rawText) {
+    return (rawText || "")
+        .replace(/(?:\s+xong\s*[.,!?;:]*$|^xong\s*[.,!?;:]*$)/i, "")
+        .replace(/[.,!?;:]+$/g, "")
+        .trim();
+}
+
+let activeSpeechRec = null;
+
+function stopLiveSpeechRecognition() {
+    if (activeSpeechRec) {
+        const rec = activeSpeechRec;
+        activeSpeechRec = null;
+        try { rec.stop(); } catch (e) {}
+    }
+}
+
 function startLiveSpeechRecognition() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
         alert("Trình duyệt này chưa hỗ trợ SpeechRecognition trực tiếp. Bạn hãy dùng nút 'Bắt đầu ghi âm' hoặc gõ chữ vào ô bên dưới.");
         return;
     }
+
+    stopLiveSpeechRecognition();
     const rec = new SpeechRec();
+    activeSpeechRec = rec;
     rec.lang = "vi-VN";
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
     const statusEl = document.getElementById("voiceLiveStatus");
     const inputEl = document.getElementById("voiceTranscriptInput");
-    statusEl.innerHTML = `<span class="recording-dot"></span>Đang nghe tiếng Việt...`;
+    statusEl.innerHTML = `<span class="recording-dot"></span>Đang nghe... Nói <b>"xong"</b> ở cuối để tự động phân tích.`;
 
-    let finalTranscript = inputEl.value ? inputEl.value + " " : "";
+    let baseTranscript = inputEl.value.trim() ? inputEl.value.trim() + " " : "";
+    let finishedByKeyword = false;
+
     rec.onresult = (event) => {
-        let interim = "";
+        if (finishedByKeyword) return;
+        let finalPart = "";
+        let interimPart = "";
         for (let i = event.resultIndex; i < event.results.length; i++) {
             const txt = event.results[i][0].transcript;
-            if (event.results[i].isFinal) finalTranscript += txt + " ";
-            else interim += txt;
+            if (event.results[i].isFinal) finalPart += txt + " ";
+            else interimPart += txt;
         }
-        inputEl.value = (finalTranscript + interim).trim();
+        if (finalPart) baseTranscript += finalPart;
+        const combined = (baseTranscript + interimPart).replace(/\s+/g, " ").trim();
+        inputEl.value = combined;
+
+        if (hasEndKeywordXong(combined)) {
+            finishedByKeyword = true;
+            const cleanedForAI = stripTrailingXong(combined);
+            inputEl.value = cleanedForAI;
+            statusEl.innerText = "🛑 Đã nhận chữ 'xong' — bắt đầu phân tích...";
+            stopLiveSpeechRecognition();
+            if (cleanedForAI) {
+                processVoiceTranscript(cleanedForAI);
+            }
+        }
     };
+
     rec.onerror = (e) => {
-        statusEl.innerText = "⚠️ Lỗi nhận diện giọng nói: " + e.error;
+        if (finishedByKeyword) return;
+        statusEl.innerText = "⚠️ Lỗi nhận diện giọng nói: " + e.error + ". Nội dung đã giữ lại, có thể bấm 'Phân tích nội dung chữ này'.";
     };
+
     rec.onend = () => {
-        statusEl.innerText = "";
-        if (inputEl.value.trim()) {
-            processVoiceTranscript(inputEl.value);
-        }
+        if (activeSpeechRec === rec) activeSpeechRec = null;
+        if (finishedByKeyword) return;
+        statusEl.innerText = "⏸ Tạm dừng nghe (chưa thấy chữ 'xong' ở cuối). Nói tiếp hoặc bấm 'Phân tích nội dung chữ này'.";
     };
+
     rec.start();
 }
 
@@ -1247,6 +1322,24 @@ function applyAIToTable() {
     if (d.oldDebt !== null) {
         oldDebt = d.oldDebt;
         document.getElementById("oldDebtInput").value = formatNumber(oldDebt);
+    }
+
+    const hasNewPrices = d.items.some(it => it.unitPrice !== null && it.unitPrice !== undefined && it.unitPrice > 0);
+    if (hasNewPrices) {
+        if (currentPriceType !== "custom") {
+            MASTER_PRODUCTS.forEach(p => {
+                if (customPrices[p.id] === undefined) {
+                    customPrices[p.id] = getProductPrice(p.id);
+                }
+            });
+            currentPriceType = "custom";
+            document.querySelectorAll('.price-btn').forEach(b => b.classList.toggle('active', b.dataset.type === "custom"));
+        }
+        d.items.forEach(it => {
+            if (it.unitPrice !== null && it.unitPrice !== undefined && it.unitPrice > 0) {
+                customPrices[it.productId] = it.unitPrice;
+            }
+        });
     }
 
     if (d.items.length > 0) {
@@ -1279,7 +1372,9 @@ function applyAIToTable() {
     updateTotals();
     saveData();
 
-    alert("✅ Đã áp dụng dữ liệu AI vào đơn hàng!");
+    alert(hasNewPrices
+        ? "✅ Đã áp dụng đơn hàng và cập nhật đơn giá mới vào chế độ Nhập giá!"
+        : "✅ Đã áp dụng dữ liệu AI vào đơn hàng!");
     document.getElementById("aiModal").style.display = "none";
     aiDraftResult = { customerName: "", oldDebt: null, paidAmount: null, items: [] };
     document.getElementById("applyAiBtn").style.display = "none";
@@ -1390,7 +1485,7 @@ function renderProductRows() {
         h += `<tr>
             <td><select class="product-select" data-idx="${idx}">${MASTER_PRODUCTS.map(p => `<option value="${p.id}" ${r.productId === p.id ? 'selected' : ''}>${p.id + 1}. ${p.name}</option>`).join('')}</select></td>
             <td><input type="text" class="qty-input" data-idx="${idx}" value="${formatDecimal(qty)}" style="text-align:right; width:100px;"></td>
-            <td>${currentPriceType === "custom" ? `<input type="text" class="price-custom" data-idx="${idx}" value="${formatNumber(customPrices[r.productId] || price)}" style="text-align:right; width:120px;">` : `<div class="price-display">${formatNumber(price)} ₫</div>`}</td>
+            <td>${currentPriceType === "custom" ? `<input type="text" class="price-custom" data-idx="${idx}" value="${formatNumber(customPrices[r.productId] !== undefined ? customPrices[r.productId] : price)}" style="text-align:right; width:120px;">` : `<div class="price-display">${formatNumber(price)} ₫</div>`}</td>
             <td><div class="total-money">${formatNumber(merchValue)} ₫</div></td>
             <td><input type="text" class="paid-input" data-idx="${idx}" value="${formatNumber(paid)}" style="text-align:right; width:120px;"></td>
         </tr>`;
@@ -1535,6 +1630,7 @@ function generateDailyReport() {
 
 function openAiModal(mode) {
     stopAudioRecording();
+    stopLiveSpeechRecognition();
     document.getElementById("aiModal").style.display = "flex";
     document.getElementById("imageModeSection").style.display = mode === "image" ? "block" : "none";
     document.getElementById("voiceModeSection").style.display = mode === "voice" ? "block" : "none";
@@ -1544,6 +1640,7 @@ function openAiModal(mode) {
     document.getElementById("applyAiBtn").style.display = "none";
     document.getElementById("applyModeBox").style.display = "none";
     document.getElementById("aiStatus").innerText = "";
+    document.getElementById("voiceLiveStatus").innerText = "";
     aiDraftResult = { customerName: "", oldDebt: null, paidAmount: null, items: [] };
 }
 
@@ -1564,7 +1661,6 @@ function copyFullAppSource() {
     }
 }
 
-// Khởi tạo
 loadData();
 renderProductRows();
 updateTotals();
@@ -1572,7 +1668,6 @@ renderHistory();
 updateCustomerDropdown();
 updateDailyStats();
 
-// Event listeners
 let oldDebtInput = document.getElementById("oldDebtInput");
 oldDebtInput.onfocus = function () { this.value = parseVNNumber(this.value).toString(); };
 oldDebtInput.onblur = function () { oldDebt = parseVNNumber(this.value); this.value = formatNumber(oldDebt); updateTotals(); saveData(); };
@@ -1589,7 +1684,7 @@ document.getElementById("copyFullSourceBtn").onclick = copyFullAppSource;
 
 document.getElementById("openAiBtn").onclick = () => openAiModal("image");
 document.getElementById("openVoiceBtn").onclick = () => openAiModal("voice");
-document.getElementById("closeAiBtn").onclick = () => { stopAudioRecording(); document.getElementById("aiModal").style.display = "none"; };
+document.getElementById("closeAiBtn").onclick = () => { stopAudioRecording(); stopLiveSpeechRecognition(); document.getElementById("aiModal").style.display = "none"; };
 document.getElementById("saveApiKeyBtn").onclick = saveApiKey;
 document.getElementById("fetchModelsBtn").onclick = fetchFreeLLMModels;
 document.getElementById("applyAiBtn").onclick = applyAIToTable;
@@ -1629,5 +1724,6 @@ document.getElementById("confirmPasswordBtn").onclick = () => {
     } else alert("Sai mật khẩu!");
 };
 </script>
-</body>
-</html>
+
+
+</body></html>
