@@ -229,6 +229,15 @@
             gap: 6px;
             color: #0f172a;
         }
+        .history-items-mini {
+            color: #334155;
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 6px 8px;
+            margin: 6px 0;
+            font-size: 11px;
+        }
         .history-debt { color: #dc2626; font-weight: 800; }
         .delete-trans-btn {
             background: #dc2626;
@@ -331,6 +340,45 @@
             margin-top: 6px;
             text-align: center;
         }
+        .drive-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 16px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+        .drive-status {
+            font-size: 12px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-top: 8px;
+        }
+        .revenue-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px;
+        }
+        .revenue-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .revenue-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .revenue-metric {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px;
+        }
+        .revenue-metric-label { font-size: 12px; color: #475569; font-weight: 700; }
+        .revenue-metric-val { font-size: 20px; font-weight: 900; font-family: monospace; margin-top: 4px; color: #0f172a; }
         .ai-preview {
             max-width: 100%;
             max-height: 180px;
@@ -394,7 +442,7 @@
             100% { opacity: 1; }
         }
         @media (max-width: 700px) {
-            .grid-2cols, .config-grid { grid-template-columns: 1fr; }
+            .grid-2cols, .config-grid, .revenue-controls, .revenue-summary-grid { grid-template-columns: 1fr; }
             .card-full { grid-column: span 1; }
             body { padding: 12px; }
             .qty-input, .price-custom, .paid-input { width: 85px; }
@@ -421,7 +469,7 @@
                 </div>
             </div>
 
-            <textarea class="json-io-textarea" id="jsonIoTextarea" placeholder='Dán nội dung JSON khách hàng & bảng giá riêng vào đây...'></textarea>
+            <textarea class="json-io-textarea" id="jsonIoTextarea" placeholder="Dán nội dung JSON khách hàng & bảng giá riêng vào đây..."></textarea>
 
             <div class="export-actions">
                 <button type="button" class="btn btn-secondary" id="closeJsonIoBtn">ĐÓNG</button>
@@ -578,7 +626,7 @@
                 <input type="text" id="customerName" placeholder="Tên khách hàng" value="Khách lẻ">
                 <input type="text" id="customerPhone" placeholder="Số điện thoại">
             </div>
-            <div class="customer-list-info" id="customerCountInfo">📒 Đã lưu 0 khách hàng (0 khách có bảng giá sỉ riêng).</div>
+            <div class="customer-list-info" id="customerCountInfo">📒 Đã lưu 10 khách hàng (8 khách có bảng giá sỉ riêng).</div>
 
             <div class="old-debt-row">
                 <label>📌 Nợ cũ (đầu kỳ) - Số tiền khách đang nợ từ hôm trước</label>
@@ -590,8 +638,25 @@
                 <button type="button" class="price-btn active" data-type="si">📦 Bán sỉ</button>
                 <button type="button" class="price-btn" data-type="custom">✏️ Nhập giá</button>
             </div>
+
+            <div class="drive-box">
+                <div style="font-weight:800; color:#1e3a8a; font-size:13px; margin-bottom:6px;">☁️ ĐỒNG BỘ GOOGLE DRIVE (ĐA THIẾT BỊ)</div>
+                <input type="text" id="driveWebhookUrlInput" class="api-input" placeholder="Dán Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 0; font-size:12px;">
+                    <label style="cursor:pointer; font-weight:700; color:#0f172a;">
+                        <input type="checkbox" id="driveAutoSyncCheckbox"> Tự động đồng bộ Drive khi Xuất hóa đơn &amp; Lưu
+                    </label>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+                    <button type="button" class="save-customer-btn" id="saveDriveConfigBtn" style="padding:8px 12px; font-size:12px;">💾 Lưu cấu hình Drive</button>
+                    <button type="button" class="io-export-btn" id="pushDriveBtn" style="padding:8px 12px; font-size:12px;">⬆️ Đẩy lên Drive</button>
+                    <button type="button" class="io-import-btn" id="pullDriveBtn" style="padding:8px 12px; font-size:12px;">⬇️ Tải từ Drive</button>
+                </div>
+                <div class="drive-status" id="driveSyncStatus">Chưa cấu hình Google Drive Web App URL (đang lưu cục bộ).</div>
+            </div>
+
             <div class="info-note">
-                💼 <strong>Giá sỉ riêng từng khách:</strong> Chọn hoặc nhập tên khách đã lưu (nhấn Enter hoặc rời ô) sẽ tự cập nhật bảng giá riêng của khách đó. Dùng <strong>📤 Xuất khách &amp; giá</strong> / <strong>📥 Nhập khách &amp; giá</strong> để chuyển dữ liệu JSON giữa các máy. Khi dùng <em>💬 Nói thành chữ</em>, nhớ nói <strong>"xong"</strong> ở cuối.
+                💼 <strong>Giá sỉ riêng từng khách:</strong> Chọn hoặc nhập tên khách đã lưu sẽ tự áp dụng bảng giá riêng. Bấm <strong>📎 XUẤT HÓA ĐƠN &amp; LƯU</strong> sẽ lưu hóa đơn tách theo từng khách và đồng bộ lên Google Drive (nếu đã cấu hình).
             </div>
         </div>
         <div class="card">
@@ -643,8 +708,59 @@
         <div class="total-amount" id="finalTotalFooter">0 ₫</div>
     </div>
 
+    <!-- Tính doanh thu 1 khách hàng theo khoảng ngày -->
     <div class="card card-full">
-        <div class="card-title">📜 LỊCH SỬ GIAO DỊCH</div>
+        <div class="card-title">📈 DOANH THU KHÁCH HÀNG THEO KHOẢNG NGÀY</div>
+        <div class="revenue-box">
+            <div class="revenue-controls">
+                <div>
+                    <label style="font-weight:700; font-size:12px; display:block; margin-bottom:4px;">Khách hàng:</label>
+                    <select id="revenueCustomerSelect" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #cbd5e1; font-weight:600; background:#fff;">
+                        <option value="">-- Chọn khách hàng --</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight:700; font-size:12px; display:block; margin-bottom:4px;">Từ ngày:</label>
+                    <input type="date" id="revenueFromDate" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #cbd5e1; font-weight:600; background:#fff;">
+                </div>
+                <div>
+                    <label style="font-weight:700; font-size:12px; display:block; margin-bottom:4px;">Đến ngày:</label>
+                    <input type="date" id="revenueToDate" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #cbd5e1; font-weight:600; background:#fff;">
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <button type="button" class="btn btn-info" id="calcRevenueBtn" style="flex:0 0 auto; padding:9px 16px;">📊 Tính doanh thu</button>
+                <button type="button" class="btn btn-secondary" id="exportRevenueReportBtn" style="flex:0 0 auto; padding:9px 16px;">📋 Xuất báo cáo khách</button>
+            </div>
+
+            <div class="revenue-summary-grid">
+                <div class="revenue-metric">
+                    <div class="revenue-metric-label">💰 Doanh thu (tiền hàng)</div>
+                    <div class="revenue-metric-val" id="revRangeMerch" style="color:#059669;">0 ₫</div>
+                </div>
+                <div class="revenue-metric">
+                    <div class="revenue-metric-label">✅ Khách đã đưa (thực thu)</div>
+                    <div class="revenue-metric-val" id="revRangePaid" style="color:#2563eb;">0 ₫</div>
+                </div>
+                <div class="revenue-metric">
+                    <div class="revenue-metric-label">⚠️ Công nợ còn lại</div>
+                    <div class="revenue-metric-val" id="revRangeDebt" style="color:#dc2626;">0 ₫</div>
+                </div>
+            </div>
+
+            <div id="revRangeDetailList" style="max-height:220px; overflow-y:auto; font-size:12px; color:#334155;"></div>
+        </div>
+    </div>
+
+    <div class="card card-full">
+        <div class="card-title">📜 LỊCH SỬ GIAO DỊCH (LƯU RIÊNG TỪNG KHÁCH)</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+            <label style="font-size:12px; font-weight:700; color:#334155;">Lọc theo khách:</label>
+            <select id="historyCustomerFilter" style="padding:8px 12px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:12px; font-weight:600; background:#fff;">
+                <option value="__ALL__">Tất cả khách hàng</option>
+            </select>
+        </div>
         <div id="historyList" style="max-height: 350px; overflow-y: auto;"></div>
         <button type="button" class="btn btn-info" id="clearHistoryBtn" style="margin-top:12px;">🗑 Xóa toàn bộ lịch sử</button>
     </div>
@@ -706,6 +822,30 @@ function formatDecimal(num) {
     return rounded.toString().replace('.', ',');
 }
 
+function toLocalDateInputValue(d = new Date()) {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+function parseTransactionDateToYMD(tx) {
+    if (tx && tx.isoDate) {
+        const dt = new Date(tx.isoDate);
+        if (!isNaN(dt.getTime())) return toLocalDateInputValue(dt);
+    }
+    if (tx && tx.date) {
+        const match = String(tx.date).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (match) {
+            const dd = match[1].padStart(2, "0");
+            const mm = match[2].padStart(2, "0");
+            const yyyy = match[3];
+            return `${yyyy}-${mm}-${dd}`;
+        }
+    }
+    return "";
+}
+
 // ========== DANH MỤC SẢN PHẨM (22 MÃ) ==========
 const MASTER_PRODUCTS = [
     { id: 0, name: "Thịt đùi", priceLe: 118000, priceSi: 110000 },
@@ -757,18 +897,55 @@ const productNameToId = {
     "mỡ": 21, "mo": 21, "mỡ heo": 21, "mỡ phần": 21, "mỡ gáy": 21
 };
 
+const DEFAULT_CUSTOMERS_SEED = [
+    { name: "Anh Em", phone: "", prices: {} },
+    { name: "Anh Nam", phone: "", prices: {} },
+    { name: "Bộ Đội", phone: "", prices: { "10": 80000, "11": 90000, "12": 80000, "13": 55000, "14": 80000 } },
+    { name: "Hường", phone: "", prices: { "10": 85000 } },
+    { name: "Huy", phone: "", prices: { "11": 90000, "15": 85000, "16": 85000, "17": 70000 } },
+    { name: "Di Linh", phone: "", prices: { "2": 110000, "10": 78000, "11": 90000, "15": 78000, "17": 70000, "18": 45000, "19": 78000, "20": 110000 } },
+    { name: "Mẫn", phone: "", prices: { "11": 80000, "21": 35000 } },
+    { name: "Bi", phone: "", prices: { "11": 76000, "21": 35000 } },
+    { name: "Bảo", phone: "", prices: { "11": 85000, "21": 50000 } },
+    { name: "Mười Dũng", phone: "", prices: { "11": 85000 } }
+];
+
 // ========== DỮ LIỆU & GIÁ SỈ RIÊNG TỪNG KHÁCH ==========
 let orderRows = [{ productId: 0, quantity: 0, paidAmount: 0 }];
 let currentPriceType = "si";
 let customPrices = {};
 let transactionHistory = [];
+let customerInvoices = {};
 let customerList = [];
 let pendingDeleteAction = null;
 let pendingDeleteTransId = null;
 let oldDebt = 0;
 
+let DRIVE_WEBHOOK_URL = localStorage.getItem("tt_drive_webhook_url") || "";
+let DRIVE_AUTO_SYNC = localStorage.getItem("tt_drive_auto_sync") === "true";
+
 function normalizeCustomerKey(name) {
     return (name || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function getCustomerStorageKey(name) {
+    const clean = (name || "Khách lẻ").trim() || "Khách lẻ";
+    return normalizeCustomerKey(clean) || "khách lẻ";
+}
+
+function rebuildCustomerInvoicesMap() {
+    const map = {};
+    transactionHistory.forEach(tx => {
+        const key = getCustomerStorageKey(tx.customer);
+        if (!map[key]) {
+            map[key] = {
+                customerName: (tx.customer || "Khách lẻ").trim() || "Khách lẻ",
+                invoices: []
+            };
+        }
+        map[key].invoices.push(tx);
+    });
+    customerInvoices = map;
 }
 
 function findCustomerIndexByName(name) {
@@ -1042,6 +1219,256 @@ function applyCustomersImportJson() {
     } catch (err) {
         alert("❌ Lỗi đọc JSON: " + err.message);
     }
+}
+
+// ========== ĐỒNG BỘ GOOGLE DRIVE (APPS SCRIPT WEB APP) ==========
+function buildFullSyncPayload() {
+    return {
+        app: "ThanhThuFood",
+        version: "v15-drive-customer-revenue",
+        syncedAt: new Date().toISOString(),
+        customers: sanitizeCustomerList(customerList),
+        transactions: transactionHistory,
+        customerInvoices: customerInvoices
+    };
+}
+
+function mergeRemoteSyncData(remoteData) {
+    if (!remoteData || typeof remoteData !== "object") return false;
+
+    if (Array.isArray(remoteData.customers)) {
+        const cleanRemoteCustomers = sanitizeCustomerList(remoteData.customers);
+        cleanRemoteCustomers.forEach(inc => {
+            const idx = findCustomerIndexByName(inc.name);
+            if (idx === -1) {
+                customerList.push(inc);
+            } else {
+                if (inc.phone) customerList[idx].phone = inc.phone;
+                customerList[idx].prices = {
+                    ...(customerList[idx].prices || {}),
+                    ...inc.prices
+                };
+            }
+        });
+    }
+
+    const incomingTx = [];
+    if (Array.isArray(remoteData.transactions)) {
+        incomingTx.push(...remoteData.transactions);
+    }
+    if (remoteData.customerInvoices && typeof remoteData.customerInvoices === "object") {
+        Object.values(remoteData.customerInvoices).forEach(entry => {
+            if (entry && Array.isArray(entry.invoices)) {
+                incomingTx.push(...entry.invoices);
+            }
+        });
+    }
+
+    if (incomingTx.length > 0) {
+        const byId = new Map();
+        transactionHistory.forEach(t => { if (t && t.id) byId.set(t.id, t); });
+        incomingTx.forEach(t => { if (t && t.id) byId.set(t.id, t); });
+        transactionHistory = Array.from(byId.values())
+            .sort((a, b) => (b.id || 0) - (a.id || 0))
+            .slice(0, 500);
+        rebuildCustomerInvoicesMap();
+    }
+
+    saveData();
+    updateCustomerDropdown();
+    renderHistory();
+    updateDailyStats();
+    calculateCustomerRevenueRange();
+    return true;
+}
+
+function saveDriveConfig() {
+    const url = (document.getElementById("driveWebhookUrlInput")?.value || "").trim();
+    const autoSync = Boolean(document.getElementById("driveAutoSyncCheckbox")?.checked);
+    DRIVE_WEBHOOK_URL = url;
+    DRIVE_AUTO_SYNC = autoSync;
+    localStorage.setItem("tt_drive_webhook_url", DRIVE_WEBHOOK_URL);
+    localStorage.setItem("tt_drive_auto_sync", String(DRIVE_AUTO_SYNC));
+    document.getElementById("driveSyncStatus").innerText = DRIVE_WEBHOOK_URL
+        ? `✅ Đã lưu cấu hình Drive (${DRIVE_AUTO_SYNC ? "Tự động đồng bộ khi lưu hóa đơn" : "Đồng bộ thủ công"}).`
+        : "Chưa cấu hình Google Drive Web App URL (đang lưu cục bộ).";
+    alert("✅ Đã lưu cấu hình đồng bộ Google Drive!");
+}
+
+async function pushDataToGoogleDrive(silent = false) {
+    const url = (document.getElementById("driveWebhookUrlInput")?.value || DRIVE_WEBHOOK_URL || "").trim();
+    const statusEl = document.getElementById("driveSyncStatus");
+    if (!url) {
+        if (statusEl) statusEl.innerText = "⚠️ Chưa nhập Google Apps Script Web App URL.";
+        if (!silent) alert("⚠️ Vui lòng nhập Google Apps Script Web App URL trước khi đẩy lên Drive.");
+        return false;
+    }
+    if (statusEl) statusEl.innerText = "⏳ Đang đẩy dữ liệu lên Google Drive...";
+    try {
+        const payload = buildFullSyncPayload();
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "save_all", payload })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const nowStr = new Date().toLocaleTimeString("vi-VN");
+        if (statusEl) statusEl.innerText = `✅ Đã đồng bộ lên Google Drive lúc ${nowStr}.`;
+        if (!silent) alert("✅ Đã đẩy dữ liệu khách hàng & hóa đơn lên Google Drive!");
+        return true;
+    } catch (err) {
+        if (statusEl) statusEl.innerText = `❌ Lỗi đẩy Drive: ${err.message}`;
+        if (!silent) alert("❌ Lỗi đẩy lên Google Drive: " + err.message);
+        return false;
+    }
+}
+
+async function pullDataFromGoogleDrive(silent = false) {
+    const url = (document.getElementById("driveWebhookUrlInput")?.value || DRIVE_WEBHOOK_URL || "").trim();
+    const statusEl = document.getElementById("driveSyncStatus");
+    if (!url) {
+        if (statusEl) statusEl.innerText = "⚠️ Chưa nhập Google Apps Script Web App URL.";
+        if (!silent) alert("⚠️ Vui lòng nhập Google Apps Script Web App URL trước khi tải từ Drive.");
+        return false;
+    }
+    if (statusEl) statusEl.innerText = "⏳ Đang tải dữ liệu từ Google Drive...";
+    try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}action=load_all&t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.json();
+        const dataObj = raw && raw.payload ? raw.payload : raw;
+        mergeRemoteSyncData(dataObj);
+        const nowStr = new Date().toLocaleTimeString("vi-VN");
+        if (statusEl) statusEl.innerText = `✅ Đã cập nhật dữ liệu từ Google Drive lúc ${nowStr}.`;
+        if (!silent) alert("✅ Đã tải và đồng bộ dữ liệu từ Google Drive!");
+        return true;
+    } catch (err) {
+        if (statusEl) statusEl.innerText = `❌ Lỗi tải Drive: ${err.message}`;
+        if (!silent) alert("❌ Lỗi tải từ Google Drive: " + err.message);
+        return false;
+    }
+}
+
+// ========== TÍNH DOANH THU 1 KHÁCH HÀNG THEO KHOẢNG NGÀY ==========
+function populateRevenueAndFilterDropdowns() {
+    const revSel = document.getElementById("revenueCustomerSelect");
+    const histSel = document.getElementById("historyCustomerFilter");
+    if (!revSel || !histSel) return;
+
+    const currentRevVal = revSel.value;
+    const currentHistVal = histSel.value;
+
+    const namesMap = new Map();
+    customerList.forEach(c => {
+        if (c && c.name) namesMap.set(normalizeCustomerKey(c.name), c.name);
+    });
+    transactionHistory.forEach(t => {
+        const rawN = (t && t.customer ? t.customer : "Khách lẻ").trim() || "Khách lẻ";
+        const key = normalizeCustomerKey(rawN);
+        if (!namesMap.has(key)) namesMap.set(key, rawN);
+    });
+
+    const sortedNames = Array.from(namesMap.values()).sort((a, b) => a.localeCompare(b, "vi"));
+
+    revSel.innerHTML = `<option value="__ALL_CUSTOMERS__">-- Tất cả khách hàng --</option>` +
+        sortedNames.map(n => `<option value="${normalizeCustomerKey(n)}">${n}</option>`).join("");
+
+    if (currentRevVal) {
+        revSel.value = currentRevVal;
+    } else {
+        const activeName = (document.getElementById("customerName")?.value || "").trim();
+        const activeKey = normalizeCustomerKey(activeName);
+        revSel.value = activeKey && namesMap.has(activeKey) ? activeKey : "__ALL_CUSTOMERS__";
+    }
+
+    histSel.innerHTML = `<option value="__ALL__">Tất cả khách hàng</option>` +
+        sortedNames.map(n => `<option value="${normalizeCustomerKey(n)}">${n}</option>`).join("");
+    if (currentHistVal) {
+        histSel.value = currentHistVal;
+    }
+}
+
+function getFilteredRevenueTransactions() {
+    const custKey = document.getElementById("revenueCustomerSelect")?.value || "__ALL_CUSTOMERS__";
+    const fromYmd = document.getElementById("revenueFromDate")?.value || "";
+    const toYmd = document.getElementById("revenueToDate")?.value || "";
+
+    return transactionHistory.filter(tx => {
+        if (custKey !== "__ALL_CUSTOMERS__") {
+            if (getCustomerStorageKey(tx.customer) !== custKey) return false;
+        }
+        const txYmd = parseTransactionDateToYMD(tx);
+        if (fromYmd && (!txYmd || txYmd < fromYmd)) return false;
+        if (toYmd && (!txYmd || txYmd > toYmd)) return false;
+        return true;
+    });
+}
+
+function calculateCustomerRevenueRange() {
+    const matched = getFilteredRevenueTransactions();
+    let totalMerch = 0;
+    let totalPaid = 0;
+    let totalDebt = 0;
+
+    matched.forEach(t => {
+        totalMerch += Number(t.totalMerch) || 0;
+        totalPaid += Number(t.paidAmount) || 0;
+        totalDebt += Number(t.debtAfter) || 0;
+    });
+
+    document.getElementById("revRangeMerch").innerText = formatNumber(totalMerch) + " ₫";
+    document.getElementById("revRangePaid").innerText = formatNumber(totalPaid) + " ₫";
+    document.getElementById("revRangeDebt").innerText = formatNumber(totalDebt) + " ₫";
+
+    const listEl = document.getElementById("revRangeDetailList");
+    if (!listEl) return;
+
+    if (!matched.length) {
+        listEl.innerHTML = `<div style="padding:10px; color:#64748b;">Không có hóa đơn nào trong khoảng ngày đã chọn.</div>`;
+        return;
+    }
+
+    listEl.innerHTML = matched.map(t => {
+        const itemsText = Array.isArray(t.items) && t.items.length
+            ? t.items.map(it => `${it.name}: ${formatDecimal(it.quantity)}kg`).join(", ")
+            : "";
+        return `<div style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; font-weight:700; color:#0f172a;">
+                <span>🧾 ${t.customer} (${t.date || ""})</span>
+                <span>Tiền hàng: ${formatNumber(t.totalMerch || 0)} ₫</span>
+            </div>
+            ${itemsText ? `<div style="font-size:11px; color:#475569; margin-top:2px;">Mặt hàng: ${itemsText}</div>` : ""}
+            <div style="font-size:11px; color:#64748b; margin-top:2px;">Đưa: ${formatNumber(t.paidAmount || 0)} ₫ | Nợ còn: ${formatNumber(t.debtAfter || 0)} ₫</div>
+        </div>`;
+    }).join("");
+}
+
+function exportCustomerRevenueReport() {
+    const custSel = document.getElementById("revenueCustomerSelect");
+    const custLabel = custSel?.options[custSel.selectedIndex]?.text || "Tất cả khách hàng";
+    const fromYmd = document.getElementById("revenueFromDate")?.value || "Đầu kỳ";
+    const toYmd = document.getElementById("revenueToDate")?.value || "Hiện tại";
+    const matched = getFilteredRevenueTransactions();
+
+    let totalMerch = 0, totalPaid = 0, totalDebt = 0;
+    matched.forEach(t => {
+        totalMerch += Number(t.totalMerch) || 0;
+        totalPaid += Number(t.paidAmount) || 0;
+        totalDebt += Number(t.debtAfter) || 0;
+    });
+
+    let txt = `BÁO CÁO DOANH THU KHÁCH HÀNG\n================================\nKhách: ${custLabel}\nTừ ngày: ${fromYmd}  ->  Đến ngày: ${toYmd}\nSố hóa đơn: ${matched.length}\n--------------------------------\n`;
+    txt += `Tổng doanh thu (tiền hàng): ${formatNumber(totalMerch)} ₫\n`;
+    txt += `Khách đã đưa (thực thu): ${formatNumber(totalPaid)} ₫\n`;
+    txt += `Công nợ còn lại: ${formatNumber(totalDebt)} ₫\n--------------------------------\n`;
+    matched.forEach((t, i) => {
+        txt += `${i + 1}. [${t.date || ""}] ${t.customer} - Hàng: ${formatNumber(t.totalMerch || 0)} ₫ - Đưa: ${formatNumber(t.paidAmount || 0)} ₫ - Nợ: ${formatNumber(t.debtAfter || 0)} ₫\n`;
+    });
+
+    document.getElementById("modalTitle").innerText = "📈 BÁO CÁO DOANH THU KHÁCH HÀNG";
+    document.getElementById("exportTextarea").value = txt;
+    document.getElementById("exportModal").style.display = "flex";
 }
 
 // ========== CẤU HÌNH AI ==========
@@ -1819,6 +2246,7 @@ function applyAIToTable() {
 
 // ========== QUẢN LÝ DỮ LIỆU & TÍNH TOÁN ==========
 function loadData() {
+    customerList = sanitizeCustomerList(DEFAULT_CUSTOMERS_SEED);
     try {
         let sr = localStorage.getItem("tt_orderRows_v14");
         if (sr) orderRows = JSON.parse(sr);
@@ -1830,15 +2258,36 @@ function loadData() {
         if (cp) customPrices = JSON.parse(cp);
         let cl = localStorage.getItem("tt_customerList_v14");
         if (cl) {
-            customerList = sanitizeCustomerList(JSON.parse(cl));
+            const parsedCustomers = sanitizeCustomerList(JSON.parse(cl));
+            if (parsedCustomers.length > 0) {
+                customerList = parsedCustomers;
+            }
         }
         let od = localStorage.getItem("tt_oldDebt_v14");
         if (od) oldDebt = parseFloat(od) || 0;
     } catch (e) {}
     if (!orderRows || orderRows.length === 0) orderRows = [{ productId: 0, quantity: 0, paidAmount: 0 }];
+    if (!Array.isArray(transactionHistory)) transactionHistory = [];
+    rebuildCustomerInvoicesMap();
 
     document.getElementById("oldDebtInput").value = formatNumber(oldDebt);
     document.querySelectorAll('.price-btn').forEach(b => b.classList.toggle('active', b.dataset.type === currentPriceType));
+
+    const driveUrlInp = document.getElementById("driveWebhookUrlInput");
+    const driveAutoChk = document.getElementById("driveAutoSyncCheckbox");
+    const driveStatusEl = document.getElementById("driveSyncStatus");
+    if (driveUrlInp) driveUrlInp.value = DRIVE_WEBHOOK_URL;
+    if (driveAutoChk) driveAutoChk.checked = DRIVE_AUTO_SYNC;
+    if (driveStatusEl && DRIVE_WEBHOOK_URL) {
+        driveStatusEl.innerText = `✅ Đã sẵn sàng đồng bộ Google Drive (${DRIVE_AUTO_SYNC ? "Tự động khi lưu hóa đơn" : "Bấm Đẩy/Tải thủ công"}).`;
+    }
+
+    const todayStr = toLocalDateInputValue(new Date());
+    const firstOfMonthStr = `${todayStr.slice(0, 7)}-01`;
+    const fromInp = document.getElementById("revenueFromDate");
+    const toInp = document.getElementById("revenueToDate");
+    if (fromInp && !fromInp.value) fromInp.value = firstOfMonthStr;
+    if (toInp && !toInp.value) toInp.value = todayStr;
 
     document.getElementById("aiProviderSelect").value = AI_PREFERRED_PROVIDER;
     document.getElementById("geminiModelSelect").value = GEMINI_MODEL;
@@ -1855,8 +2304,10 @@ function loadData() {
 }
 
 function saveData() {
+    rebuildCustomerInvoicesMap();
     localStorage.setItem("tt_orderRows_v14", JSON.stringify(orderRows));
     localStorage.setItem("tt_history_v14", JSON.stringify(transactionHistory));
+    localStorage.setItem("tt_customerInvoices_v15", JSON.stringify(customerInvoices));
     localStorage.setItem("tt_priceType_v14", currentPriceType);
     localStorage.setItem("tt_customPrices_v14", JSON.stringify(customPrices));
     localStorage.setItem("tt_customerList_v14", JSON.stringify(customerList));
@@ -1984,18 +2435,32 @@ function setPriceType(t) {
 
 function renderHistory() {
     let container = document.getElementById("historyList");
-    if (!transactionHistory.length) { container.innerHTML = "<div style='padding:30px;text-align:center'>Chưa có giao dịch</div>"; return; }
-    container.innerHTML = transactionHistory.map(t => `
+    const filterKey = document.getElementById("historyCustomerFilter")?.value || "__ALL__";
+    const rows = filterKey === "__ALL__"
+        ? transactionHistory
+        : transactionHistory.filter(t => getCustomerStorageKey(t.customer) === filterKey);
+
+    if (!rows.length) {
+        container.innerHTML = "<div style='padding:30px;text-align:center'>Chưa có giao dịch phù hợp</div>";
+        return;
+    }
+    container.innerHTML = rows.map(t => {
+        const itemsLine = Array.isArray(t.items) && t.items.length
+            ? `<div class="history-items-mini">${t.items.map(it => `${it.name}: ${formatDecimal(it.quantity)}kg x ${formatNumber(it.unitPrice)} = ${formatNumber(it.lineTotal)} ₫`).join(" | ")}</div>`
+            : "";
+        return `
         <div class="history-item">
             <div class="history-info">
                 <div class="history-header"><span>🧾 ${t.customer}</span><span>${t.date}</span></div>
                 <div>📞 ${t.phone || '---'} | Tiền hàng: ${formatNumber(t.totalMerch || 0)} ₫</div>
+                ${itemsLine}
                 <div>💰 Khách đưa: ${formatNumber(t.paidAmount || 0)} ₫ | Nợ cũ: ${formatNumber(t.oldDebt || 0)} ₫</div>
                 <div class="history-debt">⚠️ Công nợ còn lại: ${formatNumber(t.debtAfter || 0)} ₫</div>
             </div>
             <button type="button" class="delete-trans-btn" data-id="${t.id}">🗑 Xóa</button>
         </div>
-    `).join('');
+    `;
+    }).join('');
     document.querySelectorAll('.delete-trans-btn').forEach(btn => {
         btn.onclick = () => { pendingDeleteTransId = parseInt(btn.dataset.id); document.getElementById("confirmMessage").innerHTML = "Bạn có chắc muốn xóa giao dịch này?"; document.getElementById("confirmModal").style.display = "flex"; };
     });
@@ -2003,7 +2468,11 @@ function renderHistory() {
 
 function deleteTransactionById(id) {
     transactionHistory = transactionHistory.filter(t => t.id !== id);
-    saveData(); renderHistory(); updateDailyStats();
+    saveData();
+    populateRevenueAndFilterDropdowns();
+    renderHistory();
+    updateDailyStats();
+    calculateCustomerRevenueRange();
     alert("✅ Đã xóa giao dịch!");
 }
 
@@ -2040,6 +2509,26 @@ function updateCustomerDropdown(selectedIdx = null) {
     }
     const totalWithCustomPrices = customerList.filter(c => c.prices && Object.values(c.prices).some(v => v > 0)).length;
     document.getElementById("customerCountInfo").innerHTML = `📒 Đã lưu ${customerList.length} khách hàng (${totalWithCustomPrices} khách có bảng giá sỉ riêng).`;
+    populateRevenueAndFilterDropdowns();
+}
+
+function captureCurrentOrderItems() {
+    const items = [];
+    orderRows.forEach(r => {
+        const qty = parseFloat(r.quantity) || 0;
+        if (qty > 0) {
+            const p = MASTER_PRODUCTS.find(x => x.id === r.productId);
+            const price = getProductPrice(r.productId);
+            items.push({
+                productId: r.productId,
+                name: p ? p.name : "Mặt hàng",
+                quantity: qty,
+                unitPrice: price,
+                lineTotal: Math.round(qty * price)
+            });
+        }
+    });
+    return items;
 }
 
 function generateInvoice() {
@@ -2064,7 +2553,7 @@ function generateInvoice() {
 }
 
 function exportInvoice() {
-    let name = document.getElementById("customerName").value || "Khách lẻ";
+    let name = (document.getElementById("customerName").value || "Khách lẻ").trim() || "Khách lẻ";
     let phone = document.getElementById("customerPhone").value || "";
     if (normalizeCustomerKey(name) !== "khách lẻ") {
         let idx = findCustomerIndexByName(name);
@@ -2083,12 +2572,34 @@ function exportInvoice() {
         }
         saveData();
     }
-    transactionHistory.unshift({
-        id: Date.now(), date: new Date().toLocaleString('vi-VN'), customer: name, phone,
-        totalMerch: calcMerchTotal(), oldDebt: oldDebt, paidAmount: calcTotalPaidToday(), debtAfter: calcTotalDebtAfter()
-    });
-    if (transactionHistory.length > 100) transactionHistory.pop();
-    saveData(); renderHistory(); updateDailyStats();
+
+    const now = new Date();
+    const newTx = {
+        id: Date.now(),
+        isoDate: now.toISOString(),
+        date: now.toLocaleString('vi-VN'),
+        customer: name,
+        customerKey: getCustomerStorageKey(name),
+        phone,
+        items: captureCurrentOrderItems(),
+        totalMerch: calcMerchTotal(),
+        oldDebt: oldDebt,
+        paidAmount: calcTotalPaidToday(),
+        debtAfter: calcTotalDebtAfter()
+    };
+
+    transactionHistory.unshift(newTx);
+    if (transactionHistory.length > 500) transactionHistory.pop();
+    saveData();
+    populateRevenueAndFilterDropdowns();
+    renderHistory();
+    updateDailyStats();
+    calculateCustomerRevenueRange();
+
+    if (DRIVE_AUTO_SYNC && DRIVE_WEBHOOK_URL) {
+        pushDataToGoogleDrive(true);
+    }
+
     document.getElementById("modalTitle").innerText = "📋 XUẤT HÓA ĐƠN";
     document.getElementById("exportTextarea").value = generateInvoice();
     document.getElementById("exportModal").style.display = "flex";
@@ -2147,9 +2658,10 @@ function copyFullAppSource() {
 loadData();
 renderProductRows();
 updateTotals();
-renderHistory();
 updateCustomerDropdown();
+renderHistory();
 updateDailyStats();
+calculateCustomerRevenueRange();
 
 let oldDebtInput = document.getElementById("oldDebtInput");
 oldDebtInput.onfocus = function () { this.value = parseVNNumber(this.value).toString(); };
@@ -2205,6 +2717,17 @@ document.getElementById("jsonFileInput").onchange = (e) => {
 };
 document.getElementById("copyFullSourceBtn").onclick = copyFullAppSource;
 
+document.getElementById("saveDriveConfigBtn").onclick = saveDriveConfig;
+document.getElementById("pushDriveBtn").onclick = () => pushDataToGoogleDrive(false);
+document.getElementById("pullDriveBtn").onclick = () => pullDataFromGoogleDrive(false);
+
+document.getElementById("calcRevenueBtn").onclick = calculateCustomerRevenueRange;
+document.getElementById("exportRevenueReportBtn").onclick = exportCustomerRevenueReport;
+document.getElementById("revenueCustomerSelect").onchange = calculateCustomerRevenueRange;
+document.getElementById("revenueFromDate").onchange = calculateCustomerRevenueRange;
+document.getElementById("revenueToDate").onchange = calculateCustomerRevenueRange;
+document.getElementById("historyCustomerFilter").onchange = renderHistory;
+
 document.getElementById("openAiBtn").onclick = () => openAiModal("image");
 document.getElementById("openVoiceBtn").onclick = () => openAiModal("voice");
 document.getElementById("closeAiBtn").onclick = () => { stopAudioRecording(); stopLiveSpeechRecognition(); document.getElementById("aiModal").style.display = "none"; };
@@ -2245,9 +2768,12 @@ document.getElementById("customerSelect").onchange = function () {
         if (cust) {
             document.getElementById("customerName").value = cust.name;
             document.getElementById("customerPhone").value = cust.phone || "";
+            const revSel = document.getElementById("revenueCustomerSelect");
+            if (revSel) revSel.value = normalizeCustomerKey(cust.name);
             applyCustomerPriceSheet(cust.name);
             renderProductRows();
             updateTotals();
+            calculateCustomerRevenueRange();
             saveData();
         }
     }
@@ -2269,7 +2795,11 @@ document.getElementById("confirmPasswordBtn").onclick = () => {
             alert("Đã xóa đơn hàng!");
         } else if (pendingDeleteAction === "history") {
             transactionHistory = [];
-            saveData(); renderHistory(); updateDailyStats();
+            saveData();
+            populateRevenueAndFilterDropdowns();
+            renderHistory();
+            updateDailyStats();
+            calculateCustomerRevenueRange();
             alert("Đã xóa lịch sử!");
         }
         pendingDeleteAction = null;
