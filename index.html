@@ -60,7 +60,7 @@
             font-weight: 500;
             color: #0f172a;
         }
-        .save-customer-btn, .save-price-btn, .ai-btn, .voice-btn {
+        .save-customer-btn, .save-price-btn, .ai-btn, .voice-btn, .io-export-btn, .io-import-btn {
             color: white;
             border: none;
             border-radius: 16px;
@@ -74,6 +74,8 @@
         .save-price-btn { background: #d97706; }
         .ai-btn { background: #8b5cf6; }
         .voice-btn { background: #0284c7; }
+        .io-export-btn { background: #0f766e; }
+        .io-import-btn { background: #4f46e5; }
         .old-debt-row {
             background: #fef2f2;
             border-radius: 16px;
@@ -249,7 +251,7 @@
             margin-top: 8px;
             color: #0f172a;
         }
-        .export-modal, .password-modal, .confirm-modal, .ai-modal {
+        .export-modal, .password-modal, .confirm-modal, .ai-modal, .json-io-modal {
             display: none;
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -259,27 +261,28 @@
             align-items: center;
             justify-content: center;
         }
-        .export-content, .password-content, .confirm-content, .ai-content {
+        .export-content, .password-content, .confirm-content, .ai-content, .json-io-content {
             background: white;
             border-radius: 20px;
             max-height: 88vh;
             overflow: auto;
             padding: 20px;
             width: 100%;
-            max-width: 580px;
+            max-width: 600px;
             margin: auto;
             text-align: center;
         }
-        .export-textarea {
+        .export-textarea, .json-io-textarea {
             width: 100%;
-            height: 360px;
+            height: 280px;
             font-family: monospace;
             font-size: 11px;
             padding: 12px;
             border-radius: 12px;
-            border: 1px solid #ccc;
+            border: 1px solid #cbd5e1;
             background: #f8fafc;
-            margin: 12px 0;
+            margin: 10px 0;
+            text-align: left;
         }
         .export-actions, .password-actions, .confirm-actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
         .password-input, .api-input {
@@ -400,10 +403,39 @@
 </head>
 <body>
 <div class="app-container">
+    <!-- Modal Xuất / Nhập dữ liệu Khách hàng & Bảng giá riêng dạng JSON -->
+    <div class="json-io-modal" id="jsonIoModal" style="display: none;">
+        <div class="json-io-content">
+            <h3 id="jsonIoTitle">📦 XUẤT / NHẬP KHÁCH HÀNG &amp; BẢNG GIÁ RIÊNG (JSON)</h3>
+            <div id="jsonIoDesc" style="font-size:12px; color:#475569; margin-top:6px; text-align:left;"></div>
+
+            <div id="jsonImportControls" style="display: none; text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-top: 10px; font-size: 12px;">
+                <div style="margin-bottom: 8px;">
+                    <label style="font-weight:700; display:block; margin-bottom:4px;">Hoặc chọn file .json đã lưu:</label>
+                    <input type="file" id="jsonFileInput" accept=".json,application/json">
+                </div>
+                <div>
+                    <strong>Chế độ nạp dữ liệu:</strong>
+                    <label style="margin-left:10px; cursor:pointer;"><input type="radio" name="jsonImportMode" value="merge" checked=""> Gộp / cập nhật theo tên khách</label>
+                    <label style="margin-left:10px; cursor:pointer;"><input type="radio" name="jsonImportMode" value="replace"> Thay thế toàn bộ danh sách hiện tại</label>
+                </div>
+            </div>
+
+            <textarea class="json-io-textarea" id="jsonIoTextarea" placeholder='Dán nội dung JSON khách hàng & bảng giá riêng vào đây...'></textarea>
+
+            <div class="export-actions">
+                <button type="button" class="btn btn-secondary" id="closeJsonIoBtn">ĐÓNG</button>
+                <button type="button" class="btn btn-info" id="copyJsonIoBtn" style="display: none;">📋 COPY JSON</button>
+                <button type="button" class="btn btn-success" id="downloadJsonIoBtn" style="display: none;">💾 TẢI FILE JSON</button>
+                <button type="button" class="btn btn-primary" id="applyJsonIoBtn" style="display: none;">📥 ÁP DỤNG DỮ LIỆU</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal AI (Ảnh & Giọng nói & Cấu hình FreeLLMAPI / Gemini) -->
     <div class="ai-modal" id="aiModal" style="display: none;">
         <div class="ai-content">
-            <h3 id="aiModalTitle">🤖 TRỢ LÝ AI NHẬP LIỆU <span class="model-badge" id="modelBadge">FreeLLMAPI</span></h3>
+            <h3 id="aiModalTitle">🤖 TRỢ LÝ AI NHẬP LIỆU <span class="model-badge" id="modelBadge">FreeLLMAPI (mercury-3)</span></h3>
 
             <div class="config-box">
                 <div style="font-weight: 800; margin-bottom: 6px; color: #0f172a;">⚙️ Nguồn AI &amp; Cấu hình</div>
@@ -424,14 +456,14 @@
                     </div>
                 </div>
                 <label style="font-weight:700;">Gemini API Key (dự phòng ảnh/ghi âm):</label>
-                <input type="password" id="apiKeyInput" class="api-input" placeholder="Dán Gemini API Key (AIza...)">
+                <input type="password" id="apiKeyInput" class="api-input" placeholder="Nhập Gemini API Key">
 
                 <details open="" style="margin-top:6px;">
                     <summary style="cursor:pointer; font-weight:700; color:#0284c7;">🌐 Cấu hình FreeLLMAPI (Chọn danh sách Model Free)</summary>
                     <label style="font-weight:700; display:block; margin-top:6px;">FreeLLMAPI Base URL:</label>
                     <input type="text" id="freeBaseUrlInput" class="api-input" placeholder="https://api.freellmapi.com/v1">
                     <label style="font-weight:700;">FreeLLMAPI Key:</label>
-                    <input type="password" id="freeApiKeyInput" class="api-input" placeholder="Dán FreeLLMAPI Key">
+                    <input type="password" id="freeApiKeyInput" class="api-input" placeholder="Nhập FreeLLMAPI Key">
 
                     <label style="font-weight:700; display:block; margin-top:4px;">Danh sách Model từ tài khoản (bấm Lấy để nạp):</label>
                     <div style="display:flex; gap:6px;">
@@ -470,12 +502,12 @@
             </div>
 
             <div class="ai-progress" id="aiProgress" style="display: none;">
-                <div class="ai-progress-bar" id="aiProgressBar" style="width: 0%;"></div>
+                <div class="ai-progress-bar" id="aiProgressBar"></div>
             </div>
             <div id="aiStatus" style="font-size: 12px; color: #334155; font-weight:600; margin-top:6px;"></div>
             <div id="aiItemsPreview" class="ai-items-preview" style="display: none;"></div>
 
-            <div id="applyModeBox" style="display: none; text-align: left; font-size: 12px; background: #f1f5f9; padding: 8px 12px; border-radius: 12px; margin-top: 8px;">
+            <div id="applyModeBox" style="display: none; text-align: left; font-size: 12px; background: rgb(241, 245, 249); padding: 8px 12px; border-radius: 12px; margin-top: 8px;">
                 <strong>Cách áp dụng mặt hàng:</strong>
                 <label style="margin-left:10px; cursor:pointer;"><input type="radio" name="applyMode" value="replace" checked=""> Thay thế bảng hiện tại</label>
                 <label style="margin-left:10px; cursor:pointer;"><input type="radio" name="applyMode" value="merge"> Cộng dồn vào bảng hiện tại</label>
@@ -488,9 +520,9 @@
         </div>
     </div>
 
-    <div class="export-modal" id="exportModal">
+    <div class="export-modal" id="exportModal" style="display: none;">
         <div class="export-content">
-            <h3 id="modalTitle">📋 Xuất dữ liệu</h3>
+            <h3 id="modalTitle">📋 XUẤT HÓA ĐƠN</h3>
             <textarea class="export-textarea" id="exportTextarea" readonly=""></textarea>
             <div class="export-actions">
                 <button type="button" class="btn btn-secondary" id="closeModalBtn">ĐÓNG</button>
@@ -511,10 +543,10 @@
         </div>
     </div>
 
-    <div class="confirm-modal" id="confirmModal">
+    <div class="confirm-modal" id="confirmModal" style="display: none;">
         <div class="confirm-content">
             <h3>⚠️ XÁC NHẬN XÓA</h3>
-            <div class="warning-text" id="confirmMessage">Bạn có chắc muốn xóa?</div>
+            <div class="warning-text" id="confirmMessage">Bạn có chắc muốn xóa giao dịch này?</div>
             <div class="confirm-actions">
                 <button type="button" class="btn btn-secondary" id="cancelConfirmBtn">HỦY</button>
                 <button type="button" class="btn btn-primary" id="confirmDeleteBtn">XÓA</button>
@@ -537,6 +569,8 @@
                 <select id="customerSelect"><option value="">-- Chọn khách hàng đã lưu --</option></select>
                 <button type="button" class="save-customer-btn" id="saveCustomerBtn">💾 LƯU KHÁCH</button>
                 <button type="button" class="save-price-btn" id="saveCustomerPricesBtn">💼 LƯU GIÁ KHÁCH</button>
+                <button type="button" class="io-export-btn" id="openExportCustomersBtn">📤 XUẤT KHÁCH &amp; GIÁ</button>
+                <button type="button" class="io-import-btn" id="openImportCustomersBtn">📥 NHẬP KHÁCH &amp; GIÁ</button>
                 <button type="button" class="ai-btn" id="openAiBtn">🤖 AI ẢNH</button>
                 <button type="button" class="voice-btn" id="openVoiceBtn">🎙️ AI GIỌNG NÓI</button>
             </div>
@@ -544,7 +578,7 @@
                 <input type="text" id="customerName" placeholder="Tên khách hàng" value="Khách lẻ">
                 <input type="text" id="customerPhone" placeholder="Số điện thoại">
             </div>
-            <div class="customer-list-info" id="customerCountInfo">📒 Đã lưu 0 khách hàng.</div>
+            <div class="customer-list-info" id="customerCountInfo">📒 Đã lưu 0 khách hàng (0 khách có bảng giá sỉ riêng).</div>
 
             <div class="old-debt-row">
                 <label>📌 Nợ cũ (đầu kỳ) - Số tiền khách đang nợ từ hôm trước</label>
@@ -552,12 +586,12 @@
             </div>
 
             <div class="price-type">
-                <button type="button" class="price-btn active" data-type="le">💰 Bán lẻ</button>
-                <button type="button" class="price-btn" data-type="si">📦 Bán sỉ</button>
+                <button type="button" class="price-btn" data-type="le">💰 Bán lẻ</button>
+                <button type="button" class="price-btn active" data-type="si">📦 Bán sỉ</button>
                 <button type="button" class="price-btn" data-type="custom">✏️ Nhập giá</button>
             </div>
             <div class="info-note">
-                💼 <strong>Giá sỉ riêng từng khách:</strong> Chọn hoặc nhập tên khách đã lưu sẽ tự chuyển về bảng giá riêng của khách đó. Sửa đơn giá hoặc bấm <strong>💼 Lưu giá khách</strong> sẽ tự lưu theo tên khách. Khi dùng <em>💬 Nói thành chữ</em>, nhớ nói <strong>"xong"</strong> ở cuối.
+                💼 <strong>Giá sỉ riêng từng khách:</strong> Chọn hoặc nhập tên khách đã lưu (nhấn Enter hoặc rời ô) sẽ tự cập nhật bảng giá riêng của khách đó. Dùng <strong>📤 Xuất khách &amp; giá</strong> / <strong>📥 Nhập khách &amp; giá</strong> để chuyển dữ liệu JSON giữa các máy. Khi dùng <em>💬 Nói thành chữ</em>, nhớ nói <strong>"xong"</strong> ở cuối.
             </div>
         </div>
         <div class="card">
@@ -611,7 +645,7 @@
 
     <div class="card card-full">
         <div class="card-title">📜 LỊCH SỬ GIAO DỊCH</div>
-        <div id="historyList" style="max-height: 350px; overflow-y: auto;"><div style="padding:30px;text-align:center">Chưa có giao dịch</div></div>
+        <div id="historyList" style="max-height: 350px; overflow-y: auto;"></div>
         <button type="button" class="btn btn-info" id="clearHistoryBtn" style="margin-top:12px;">🗑 Xóa toàn bộ lịch sử</button>
     </div>
 </div>
@@ -725,7 +759,7 @@ const productNameToId = {
 
 // ========== DỮ LIỆU & GIÁ SỈ RIÊNG TỪNG KHÁCH ==========
 let orderRows = [{ productId: 0, quantity: 0, paidAmount: 0 }];
-let currentPriceType = "le";
+let currentPriceType = "si";
 let customPrices = {};
 let transactionHistory = [];
 let customerList = [];
@@ -773,6 +807,7 @@ function applyCustomerPriceSheet(custName) {
     const specificMap = cust.prices || {};
     const hasSpecific = Object.keys(specificMap).some(k => specificMap[k] > 0);
 
+    customPrices = {};
     MASTER_PRODUCTS.forEach(p => {
         if (specificMap[p.id] > 0) {
             customPrices[p.id] = specificMap[p.id];
@@ -786,7 +821,7 @@ function applyCustomerPriceSheet(custName) {
     return hasSpecific;
 }
 
-function syncCustomerByTypedName({ fillPhoneIfEmpty = true, persist = true } = {}) {
+function syncCustomerByTypedName({ updatePhone = true, persist = true } = {}) {
     const nameInput = document.getElementById("customerName");
     const phoneInput = document.getElementById("customerPhone");
     const selectEl = document.getElementById("customerSelect");
@@ -798,8 +833,8 @@ function syncCustomerByTypedName({ fillPhoneIfEmpty = true, persist = true } = {
     if (matchedIdx !== -1) {
         const cust = customerList[matchedIdx];
         if (selectEl) selectEl.value = String(matchedIdx);
-        if (fillPhoneIfEmpty && cust.phone && phoneInput && !phoneInput.value.trim()) {
-            phoneInput.value = cust.phone;
+        if (updatePhone && phoneInput) {
+            phoneInput.value = cust.phone || "";
         }
         applyCustomerPriceSheet(cust.name);
         renderProductRows();
@@ -857,6 +892,156 @@ function saveCurrentOrderPricesToCustomer(showAlert = true) {
         alert(`✅ Đã lưu ${savedCount} mức giá sỉ riêng cho khách "${customerList[idx].name}"!`);
     }
     return true;
+}
+
+// ========== XUẤT / NHẬP KHÁCH HÀNG & BẢNG GIÁ RIÊNG (JSON) ==========
+let jsonIoMode = "export";
+
+function sanitizeCustomerList(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const out = [];
+    rawList.forEach(item => {
+        if (!item || typeof item !== "object") return;
+        const name = String(item.name || "").trim();
+        if (!name || normalizeCustomerKey(name) === "khách lẻ") return;
+        const phone = String(item.phone || "").trim();
+        const cleanPrices = {};
+        if (item.prices && typeof item.prices === "object") {
+            Object.keys(item.prices).forEach(k => {
+                const pid = parseInt(k, 10);
+                const pr = parseVNNumber(item.prices[k]);
+                if (!isNaN(pid) && MASTER_PRODUCTS.some(p => p.id === pid) && pr > 0) {
+                    cleanPrices[pid] = Math.round(pr);
+                }
+            });
+        }
+        out.push({ name, phone, prices: cleanPrices });
+    });
+    return out;
+}
+
+function buildCustomersExportJson() {
+    const payload = {
+        app: "ThanhThuFood",
+        type: "customers_and_custom_prices",
+        exportedAt: new Date().toISOString(),
+        customers: sanitizeCustomerList(customerList)
+    };
+    return JSON.stringify(payload, null, 2);
+}
+
+function parseCustomersImportJson(rawText) {
+    const trimmed = (rawText || "").trim();
+    if (!trimmed) throw new Error("Nội dung JSON đang trống.");
+    const parsed = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) {
+        return sanitizeCustomerList(parsed);
+    }
+    if (parsed && typeof parsed === "object" && Array.isArray(parsed.customers)) {
+        return sanitizeCustomerList(parsed.customers);
+    }
+    throw new Error("Cấu trúc JSON không hợp lệ (cần mảng khách hàng hoặc object có trường customers).");
+}
+
+function openJsonIoModal(mode) {
+    jsonIoMode = mode;
+    const modal = document.getElementById("jsonIoModal");
+    const titleEl = document.getElementById("jsonIoTitle");
+    const descEl = document.getElementById("jsonIoDesc");
+    const importControls = document.getElementById("jsonImportControls");
+    const textarea = document.getElementById("jsonIoTextarea");
+    const copyBtn = document.getElementById("copyJsonIoBtn");
+    const downloadBtn = document.getElementById("downloadJsonIoBtn");
+    const applyBtn = document.getElementById("applyJsonIoBtn");
+    const fileInput = document.getElementById("jsonFileInput");
+
+    if (fileInput) fileInput.value = "";
+    modal.style.display = "flex";
+
+    if (mode === "export") {
+        titleEl.innerText = "📤 XUẤT KHÁCH HÀNG & BẢNG GIÁ RIÊNG (JSON)";
+        descEl.innerHTML = `Copy toàn bộ JSON bên dưới hoặc bấm <strong>💾 Tải file JSON</strong> để chuyển sang máy Dell / thiết bị khác.`;
+        importControls.style.display = "none";
+        textarea.readOnly = true;
+        textarea.value = buildCustomersExportJson();
+        copyBtn.style.display = "inline-block";
+        downloadBtn.style.display = "inline-block";
+        applyBtn.style.display = "none";
+    } else {
+        titleEl.innerText = "📥 NHẬP KHÁCH HÀNG & BẢNG GIÁ RIÊNG (JSON)";
+        descEl.innerHTML = `Dán JSON đã xuất từ thiết bị khác (hoặc chọn file <strong>.json</strong>), sau đó bấm <strong>📥 Áp dụng dữ liệu</strong>.`;
+        importControls.style.display = "block";
+        textarea.readOnly = false;
+        textarea.value = "";
+        copyBtn.style.display = "none";
+        downloadBtn.style.display = "none";
+        applyBtn.style.display = "inline-block";
+    }
+}
+
+function downloadCustomersJsonFile() {
+    const content = buildCustomersExportJson();
+    const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `thanh-thu-food-khach-gia-${dateStamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function applyCustomersImportJson() {
+    try {
+        const rawText = document.getElementById("jsonIoTextarea").value;
+        const imported = parseCustomersImportJson(rawText);
+        if (!imported.length) {
+            alert("⚠️ Không tìm thấy khách hàng hợp lệ nào trong JSON.");
+            return;
+        }
+
+        const mode = document.querySelector('input[name="jsonImportMode"]:checked')?.value || "merge";
+        let selectedIdx = 0;
+
+        if (mode === "replace") {
+            customerList = imported;
+            selectedIdx = 0;
+        } else {
+            imported.forEach(inc => {
+                const existingIdx = findCustomerIndexByName(inc.name);
+                if (existingIdx === -1) {
+                    customerList.push(inc);
+                } else {
+                    if (inc.phone) customerList[existingIdx].phone = inc.phone;
+                    customerList[existingIdx].prices = {
+                        ...(customerList[existingIdx].prices || {}),
+                        ...inc.prices
+                    };
+                }
+            });
+            const firstMatch = findCustomerIndexByName(imported[0].name);
+            selectedIdx = firstMatch !== -1 ? firstMatch : 0;
+        }
+
+        updateCustomerDropdown(selectedIdx);
+        const activeCust = customerList[selectedIdx];
+        if (activeCust) {
+            document.getElementById("customerName").value = activeCust.name;
+            document.getElementById("customerPhone").value = activeCust.phone || "";
+            applyCustomerPriceSheet(activeCust.name);
+        }
+
+        renderProductRows();
+        updateTotals();
+        saveData();
+
+        document.getElementById("jsonIoModal").style.display = "none";
+        alert(`✅ Đã nạp thành công ${imported.length} khách hàng và bảng giá riêng!`);
+    } catch (err) {
+        alert("❌ Lỗi đọc JSON: " + err.message);
+    }
 }
 
 // ========== CẤU HÌNH AI ==========
@@ -1564,9 +1749,7 @@ function applyAIToTable() {
         const matchedIdx = findCustomerIndexByName(d.customerName);
         if (matchedIdx !== -1) {
             document.getElementById("customerSelect").value = String(matchedIdx);
-            if (customerList[matchedIdx].phone && !document.getElementById("customerPhone").value.trim()) {
-                document.getElementById("customerPhone").value = customerList[matchedIdx].phone;
-            }
+            document.getElementById("customerPhone").value = customerList[matchedIdx].phone || "";
             applyCustomerPriceSheet(d.customerName);
         }
     }
@@ -1647,11 +1830,7 @@ function loadData() {
         if (cp) customPrices = JSON.parse(cp);
         let cl = localStorage.getItem("tt_customerList_v14");
         if (cl) {
-            customerList = JSON.parse(cl).map(c => ({
-                name: c.name || "",
-                phone: c.phone || "",
-                prices: c.prices && typeof c.prices === "object" ? c.prices : {}
-            }));
+            customerList = sanitizeCustomerList(JSON.parse(cl));
         }
         let od = localStorage.getItem("tt_oldDebt_v14");
         if (od) oldDebt = parseFloat(od) || 0;
@@ -1978,18 +2157,15 @@ oldDebtInput.onblur = function () { oldDebt = parseVNNumber(this.value); this.va
 oldDebtInput.onkeypress = function (e) { if (e.key === 'Enter') this.blur(); };
 
 const customerNameInput = document.getElementById("customerName");
-customerNameInput.addEventListener("input", function () {
-    syncCustomerByTypedName({ fillPhoneIfEmpty: true, persist: true });
-});
 customerNameInput.addEventListener("change", function () {
-    syncCustomerByTypedName({ fillPhoneIfEmpty: true, persist: true });
+    syncCustomerByTypedName({ updatePhone: true, persist: true });
 });
 customerNameInput.addEventListener("blur", function () {
-    syncCustomerByTypedName({ fillPhoneIfEmpty: true, persist: true });
+    syncCustomerByTypedName({ updatePhone: true, persist: true });
 });
 customerNameInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") {
-        syncCustomerByTypedName({ fillPhoneIfEmpty: true, persist: true });
+        syncCustomerByTypedName({ updatePhone: true, persist: true });
     }
 });
 
@@ -2001,6 +2177,32 @@ document.getElementById("undoLastBtn").onclick = undoLastTransaction;
 document.getElementById("exportDailyBtn").onclick = () => { document.getElementById("modalTitle").innerText = "📊 BÁO CÁO NGÀY"; document.getElementById("exportTextarea").value = generateDailyReport(); document.getElementById("exportModal").style.display = "flex"; };
 document.getElementById("saveCustomerBtn").onclick = saveCurrentCustomer;
 document.getElementById("saveCustomerPricesBtn").onclick = () => saveCurrentOrderPricesToCustomer(true);
+document.getElementById("openExportCustomersBtn").onclick = () => openJsonIoModal("export");
+document.getElementById("openImportCustomersBtn").onclick = () => openJsonIoModal("import");
+document.getElementById("closeJsonIoBtn").onclick = () => { document.getElementById("jsonIoModal").style.display = "none"; };
+document.getElementById("downloadJsonIoBtn").onclick = downloadCustomersJsonFile;
+document.getElementById("applyJsonIoBtn").onclick = applyCustomersImportJson;
+document.getElementById("copyJsonIoBtn").onclick = () => {
+    const ta = document.getElementById("jsonIoTextarea");
+    ta.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value)
+            .then(() => alert("✅ Đã copy JSON khách hàng & bảng giá riêng!"))
+            .catch(() => { document.execCommand('copy'); alert("✅ Đã copy!"); });
+    } else {
+        document.execCommand('copy');
+        alert("✅ Đã copy!");
+    }
+};
+document.getElementById("jsonFileInput").onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        document.getElementById("jsonIoTextarea").value = ev.target.result || "";
+    };
+    reader.readAsText(file, "utf-8");
+};
 document.getElementById("copyFullSourceBtn").onclick = copyFullAppSource;
 
 document.getElementById("openAiBtn").onclick = () => openAiModal("image");
@@ -2074,4 +2276,5 @@ document.getElementById("confirmPasswordBtn").onclick = () => {
     } else alert("Sai mật khẩu!");
 };
 </script>
+
 </body></html>
