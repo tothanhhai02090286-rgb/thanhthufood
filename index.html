@@ -26,7 +26,18 @@
             gap: 12px;
         }
         .header h1 { font-size: 22px; font-weight: 700; color: #facc15; }
+        .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .header-badge { background: #facc15; color: #0f172a; padding: 6px 14px; border-radius: 40px; font-size: 12px; font-weight: 700; }
+        .copy-source-btn {
+            background: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
         .grid-2cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
         .card { background: white; border-radius: 20px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
         .card-full { grid-column: span 2; }
@@ -193,7 +204,6 @@
         .btn-info { background: #2563eb; color: white; }
         .btn-success { background: #059669; color: white; }
         .btn-warning { background: #ea580c; color: white; }
-        .btn-purple { background: #7c3aed; color: white; }
         .history-item {
             background: #f8fafc;
             border-radius: 16px;
@@ -393,7 +403,7 @@
     <!-- Modal AI (Ảnh & Giọng nói & Cấu hình FreeLLMAPI / Gemini) -->
     <div class="ai-modal" id="aiModal">
         <div class="ai-content">
-            <h3 id="aiModalTitle">🤖 TRỢ LÝ AI NHẬP LIỆU <span class="model-badge" id="modelBadge">FreeLLMAPI + Gemini</span></h3>
+            <h3 id="aiModalTitle">🤖 TRỢ LÝ AI NHẬP LIỆU <span class="model-badge" id="modelBadge">Gemini 3.5 Flash</span></h3>
 
             <div class="config-box">
                 <div style="font-weight: 800; margin-bottom: 6px; color: #0f172a;">⚙️ Nguồn AI & Cấu hình</div>
@@ -401,30 +411,40 @@
                     <div>
                         <label style="font-weight:700;">Nhà cung cấp ưu tiên:</label>
                         <select id="aiProviderSelect" class="api-input">
+                            <option value="gemini">Gemini trực tiếp (ổn định nhất trên ĐT)</option>
                             <option value="freellmapi">FreeLLMAPI (ưu tiên, fallback Gemini)</option>
-                            <option value="gemini">Gemini trực tiếp (fallback FreeLLMAPI)</option>
                         </select>
                     </div>
                     <div>
-                        <label style="font-weight:700;">Model FreeLLMAPI:</label>
-                        <div style="display:flex; gap:6px;">
-                            <input type="text" id="freeModelInput" class="api-input" placeholder="vd: gpt-4o-mini hoặc auto">
-                            <button type="button" id="fetchModelsBtn" style="margin:6px 0; padding:0 10px; border:none; border-radius:10px; background:#334155; color:#fff; font-weight:700; cursor:pointer;">Lấy</button>
-                        </div>
+                        <label style="font-weight:700;">Model Gemini:</label>
+                        <select id="geminiModelSelect" class="api-input">
+                            <option value="gemini-3.5-flash">gemini-3.5-flash (đọc ảnh chuẩn)</option>
+                            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (siêu nhanh)</option>
+                        </select>
                     </div>
                 </div>
-                <label style="font-weight:700;">FreeLLMAPI Base URL (OpenAI-compatible):</label>
-                <input type="text" id="freeBaseUrlInput" class="api-input" placeholder="https://.../v1">
-                <label style="font-weight:700;">FreeLLMAPI Key:</label>
-                <input type="password" id="freeApiKeyInput" class="api-input" placeholder="Dán FreeLLMAPI key vào đây...">
-                <label style="font-weight:700;">Gemini API Key (dự phòng / dùng trực tiếp):</label>
-                <input type="password" id="apiKeyInput" class="api-input" placeholder="Dán Gemini API key (aistudio.google.com/apikey)...">
-                <button type="button" id="saveApiKeyBtn" style="margin-top: 4px; padding: 8px 16px; background: #10b981; color: white; border: none; border-radius: 12px; font-weight:700; cursor:pointer;">💾 Lưu cấu hình AI</button>
+                <label style="font-weight:700;">Gemini API Key (aistudio.google.com/apikey):</label>
+                <input type="password" id="apiKeyInput" class="api-input" placeholder="Dán Gemini API key vào đây...">
+
+                <details style="margin-top:6px;">
+                    <summary style="cursor:pointer; font-weight:700; color:#475569;">Tuỳ chọn FreeLLMAPI (nếu dùng gateway riêng)</summary>
+                    <label style="font-weight:700; display:block; margin-top:6px;">Model FreeLLMAPI:</label>
+                    <div style="display:flex; gap:6px;">
+                        <input type="text" id="freeModelInput" class="api-input" placeholder="vd: gpt-4o-mini hoặc auto">
+                        <button type="button" id="fetchModelsBtn" style="margin:6px 0; padding:0 10px; border:none; border-radius:10px; background:#334155; color:#fff; font-weight:700; cursor:pointer;">Lấy</button>
+                    </div>
+                    <label style="font-weight:700;">FreeLLMAPI Base URL:</label>
+                    <input type="text" id="freeBaseUrlInput" class="api-input" placeholder="https://.../v1">
+                    <label style="font-weight:700;">FreeLLMAPI Key:</label>
+                    <input type="password" id="freeApiKeyInput" class="api-input" placeholder="Dán FreeLLMAPI key vào đây...">
+                </details>
+
+                <button type="button" id="saveApiKeyBtn" style="margin-top: 8px; padding: 8px 16px; background: #10b981; color: white; border: none; border-radius: 12px; font-weight:700; cursor:pointer;">💾 Lưu cấu hình AI</button>
             </div>
 
             <!-- Khu vực nhập ẢNH -->
             <div id="imageModeSection">
-                <label style="font-weight:700; display:block; text-align:left; margin-top:8px;">📷 Chọn ảnh hóa đơn / sổ ghi chép:</label>
+                <label style="font-weight:700; display:block; text-align:left; margin-top:8px;">📷 Chọn / chụp ảnh hóa đơn (nên chụp thẳng, cận bảng):</label>
                 <input type="file" id="aiFileInput" accept="image/*" style="margin: 8px 0;">
                 <div id="aiPreview"></div>
             </div>
@@ -438,7 +458,7 @@
                     <button type="button" id="liveSpeechBtn" style="padding:10px 14px; border:none; border-radius:12px; background:#0284c7; color:#fff; font-weight:700; cursor:pointer;">💬 Nói thành chữ (Mic)</button>
                 </div>
                 <div id="voiceLiveStatus" style="font-size:12px; color:#b91c1c; font-weight:700; margin-bottom:6px;"></div>
-                <textarea id="voiceTranscriptInput" rows="3" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:13px;" placeholder="Nội dung giọng nói sẽ hiện ở đây (bạn cũng có thể gõ/sửa trực tiếp rồi bấm Phân tích chữ)..."></textarea>
+                <textarea id="voiceTranscriptInput" rows="3" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:13px;" placeholder="Nội dung giọng nói sẽ hiện ở đây (bạn cũng có thể gõ/sửa trực tiếp rồi bấm Phân tích)..."></textarea>
                 <button type="button" id="parseTextBtn" style="margin-top:8px; padding:8px 14px; border:none; border-radius:12px; background:#7c3aed; color:#fff; font-weight:700; cursor:pointer;">✨ Phân tích nội dung chữ này</button>
             </div>
 
@@ -497,7 +517,10 @@
 
     <div class="header">
         <h1>🍖 THANH THƯ FOOD</h1>
-        <div class="header-badge">🤖 AI Ảnh & Giọng Nói | FreeLLMAPI + Gemini</div>
+        <div class="header-right">
+            <div class="header-badge">🤖 AI Ảnh & Giọng Nói</div>
+            <button type="button" class="copy-source-btn" id="copyFullSourceBtn">📋 COPY CODE APP</button>
+        </div>
     </div>
 
     <div class="grid-2cols">
@@ -528,7 +551,7 @@
                 <button type="button" class="price-btn" data-type="custom">✏️ Nhập giá</button>
             </div>
             <div class="info-note">
-                🤖 <strong>AI Ảnh & Giọng nói:</strong> Hỗ trợ FreeLLMAPI (tự động dự phòng Gemini 2.5 Flash). Đọc ảnh hóa đơn hoặc đọc miệng đơn hàng → xem trước & sửa nhanh trước khi áp dụng.
+                🤖 <strong>AI Ảnh & Giọng nói:</strong> Chuẩn hóa số thập phân (kg) cho cả iPhone, Android và PC. Đọc ảnh hóa đơn hoặc đọc miệng đơn hàng → xem trước & sửa nhanh trước khi áp dụng.
             </div>
         </div>
         <div class="card">
@@ -588,12 +611,13 @@
 </div>
 
 <script>
-// ========== HÀM ĐỊNH DẠNG SỐ ==========
+// ========== HÀM ĐỊNH DẠNG & PARSE SỐ ==========
 function formatNumber(num) {
     if (num === undefined || num === null || isNaN(num)) return "0";
     return Math.round(num).toLocaleString('vi-VN');
 }
 
+// Dùng cho ô nhập tay kiểu Việt Nam (vd: 150.000 hoặc 3,2)
 function parseVNNumber(str) {
     if (!str && str !== 0) return 0;
     let cleaned = str.toString().trim();
@@ -601,6 +625,26 @@ function parseVNNumber(str) {
     cleaned = cleaned.replace(/[^0-9.-]/g, '');
     let val = parseFloat(cleaned);
     return isNaN(val) ? 0 : val;
+}
+
+// Dùng riêng cho số từ JSON AI (giữ nguyên dấu chấm thập phân 3.2, 11.5)
+function parseAINumber(val) {
+    if (val === undefined || val === null || val === "") return 0;
+    if (typeof val === "number") return isNaN(val) ? 0 : val;
+    let s = String(val).trim().replace(/\s+/g, "");
+    // Nếu có cả dấu chấm và phẩy (vd 1.200,5 hoặc 1,200.5)
+    if (s.includes(",") && s.includes(".")) {
+        if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+            s = s.replace(/\./g, "").replace(",", ".");
+        } else {
+            s = s.replace(/,/g, "");
+        }
+    } else if (s.includes(",")) {
+        s = s.replace(",", ".");
+    }
+    s = s.replace(/[^0-9.-]/g, "");
+    const num = parseFloat(s);
+    return isNaN(num) ? 0 : num;
 }
 
 function formatDecimal(num) {
@@ -636,20 +680,20 @@ const productNameToId = {
     "tim/cật/lưỡi": 9, "tim": 9, "cật": 9, "lưỡi": 9, "tim heo": 9, "cật heo": 9, "lưỡi heo": 9
 };
 
-// ========== CẤU HÌNH AI (FREELLMAPI + GEMINI FALLBACK) ==========
+// ========== CẤU HÌNH AI ==========
 let GEMINI_API_KEY = localStorage.getItem("gemini_api_key") || "";
-const GEMINI_MODEL = "gemini-3.5-flash-lite";
+let GEMINI_MODEL = localStorage.getItem("gemini_model") || "gemini-3.5-flash";
 
 let FREE_LLM_BASE_URL = localStorage.getItem("freellm_base_url") || "https://api.freellmapi.com/v1";
 let FREE_LLM_API_KEY = localStorage.getItem("freellm_api_key") || "";
 let FREE_LLM_MODEL = localStorage.getItem("freellm_model") || "gpt-4o-mini";
-let AI_PREFERRED_PROVIDER = localStorage.getItem("ai_provider") || "freellmapi";
+let AI_PREFERRED_PROVIDER = localStorage.getItem("ai_provider") || "gemini";
 
 let aiDraftResult = {
     customerName: "",
     oldDebt: null,
     paidAmount: null,
-    items: [] // { productId, name, quantity }
+    items: []
 };
 
 function normalizeBaseUrl(url) {
@@ -659,20 +703,37 @@ function normalizeBaseUrl(url) {
     return u;
 }
 
+function updateModelBadge() {
+    document.getElementById("modelBadge").innerText =
+        AI_PREFERRED_PROVIDER === "gemini"
+            ? `${GEMINI_MODEL}`
+            : `FreeLLMAPI (${FREE_LLM_MODEL})`;
+}
+
 function saveApiKey() {
     const prov = document.getElementById("aiProviderSelect").value;
+    const gModel = document.getElementById("geminiModelSelect").value;
+    const gKey = document.getElementById("apiKeyInput").value.trim();
     const fUrl = normalizeBaseUrl(document.getElementById("freeBaseUrlInput").value);
     const fKey = document.getElementById("freeApiKeyInput").value.trim();
     const fModel = document.getElementById("freeModelInput").value.trim();
-    const gKey = document.getElementById("apiKeyInput").value.trim();
 
     AI_PREFERRED_PROVIDER = prov;
     localStorage.setItem("ai_provider", AI_PREFERRED_PROVIDER);
+
+    GEMINI_MODEL = gModel;
+    localStorage.setItem("gemini_model", GEMINI_MODEL);
 
     FREE_LLM_BASE_URL = fUrl;
     localStorage.setItem("freellm_base_url", FREE_LLM_BASE_URL);
     document.getElementById("freeBaseUrlInput").value = FREE_LLM_BASE_URL;
 
+    if (gKey) {
+        GEMINI_API_KEY = gKey;
+        localStorage.setItem("gemini_api_key", gKey);
+        document.getElementById("apiKeyInput").value = "";
+        document.getElementById("apiKeyInput").placeholder = "✅ Đã lưu Gemini API Key";
+    }
     if (fKey) {
         FREE_LLM_API_KEY = fKey;
         localStorage.setItem("freellm_api_key", fKey);
@@ -683,18 +744,8 @@ function saveApiKey() {
         FREE_LLM_MODEL = fModel;
         localStorage.setItem("freellm_model", fModel);
     }
-    if (gKey) {
-        GEMINI_API_KEY = gKey;
-        localStorage.setItem("gemini_api_key", gKey);
-        document.getElementById("apiKeyInput").value = "";
-        document.getElementById("apiKeyInput").placeholder = "✅ Đã lưu Gemini API Key";
-    }
 
-    document.getElementById("modelBadge").innerText =
-        AI_PREFERRED_PROVIDER === "freellmapi"
-            ? `FreeLLMAPI (${FREE_LLM_MODEL}) → Gemini`
-            : `Gemini (${GEMINI_MODEL}) → FreeLLMAPI`;
-
+    updateModelBadge();
     alert("✅ Đã lưu cấu hình AI!");
 }
 
@@ -712,19 +763,19 @@ async function fetchFreeLLMModels() {
         const list = Array.isArray(data.data) ? data.data.map(m => m.id).filter(Boolean) : [];
         if (list.length > 0) {
             document.getElementById("freeModelInput").value = list[0];
-            statusDiv.innerText = `✅ Tìm thấy ${list.length} model. Đã chọn: ${list[0]} (Các model khác: ${list.slice(0, 6).join(", ")})`;
+            statusDiv.innerText = `✅ Tìm thấy ${list.length} model: ${list.slice(0, 6).join(", ")}`;
         } else {
             statusDiv.innerText = "⚠️ Endpoint không trả danh sách model, hãy tự nhập tên model.";
         }
     } catch (e) {
-        statusDiv.innerText = `⚠️ Không lấy được danh sách model (${e.message}). Bạn có thể nhập tên model thủ công.`;
+        statusDiv.innerText = `⚠️ Không lấy được model (${e.message}).`;
     }
 }
 
 function getOrderExtractionPrompt(modeLabel) {
     const catalogStr = MASTER_PRODUCTS.map(p => `- id ${p.id}: "${p.name}"`).join("\n");
     return `Bạn là trợ lý bóc tách đơn hàng cho cửa hàng thực phẩm Thanh Thư Food (${modeLabel}).
-Hãy phân tích nội dung đầu vào và trả về DUY NHẤT một JSON hợp lệ (không markdown, không giải thích thêm) theo cấu trúc:
+Hãy phân tích kỹ đầu vào và trả về DUY NHẤT một JSON hợp lệ (không markdown, không giải thích thêm) theo cấu trúc:
 {
   "customerName": "tên khách nếu có, rỗng nếu không nhắc tới",
   "oldDebt": số_nợ_cũ_hoặc_null,
@@ -737,11 +788,13 @@ Hãy phân tích nội dung đầu vào và trả về DUY NHẤT một JSON h�
 DANH MỤC MẶT HÀNG CHUẨN (chỉ map về các id và tên sau):
 ${catalogStr}
 
-QUY TẮC:
-1. Chuẩn hóa tên hàng về đúng tên trong danh sách và gán đúng productId tương ứng (VD: "ba chỉ", "ba rọi" -> id 2 "Ba chỉ"; "sườn" -> id 3 "Sườn non"; "thịt xay", "nạc dăm" -> id 4 "Nạc dăm xay"). Bỏ qua hoặc không đưa vào items nếu không xác định được mặt hàng.
-2. Gom nhóm các mặt hàng trùng productId bằng cách cộng dồn quantity.
-3. Hỗ trợ số thập phân cho khối lượng (VD: "3 ký 2" hoặc "3,2" hoặc "3.2" -> 3.2).
-4. Với tiền tệ (nợ cũ, khách đưa): quy đổi nếu nói "200k" -> 200000, "1 triệu 2" -> 1200000. Nếu không nhắc tới thì để null.`;
+QUY TẮC BẮT BUỘC:
+1. Chuẩn hóa tên hàng về đúng tên trong danh sách và gán đúng productId tương ứng (VD: "ba chỉ", "ba rọi" -> id 2 "Ba chỉ"; "sườn" -> id 3 "Sườn non"; "thịt xay", "nạc dăm" -> id 4 "Nạc dăm xay").
+2. ĐỌC KỸ SỐ THẬP PHÂN (KG):
+   - Với giọng nói tiếng Việt: "3 kg hai" hoặc "3 ký 2" -> 3.2; "1 kg tám" hoặc "1 ký 8" -> 1.8; "2 ký rưỡi" -> 2.5; "nửa ký" -> 0.5.
+   - Với ảnh hóa đơn viết tay: CHỈ lấy số ở cột Số lượng / Trọng lượng (kg) (thường nằm ngay sau tên hàng, giá trị từ 0.1 đến dưới 50, có dấu phẩy hoặc chấm như 11,5 -> 11.5; 3,5 -> 3.5). TUYỆT ĐỐI KHÔNG lấy cột Thành tiền (số tiền lớn bên phải) làm số lượng kg.
+3. Nếu một mặt hàng xuất hiện nhiều dòng trên hóa đơn, hãy cộng dồn quantity của cùng productId.
+4. Với tiền tệ (nợ cũ, khách đưa): quy đổi "200k" -> 200000, "1 triệu 2" -> 1200000. Nếu không nhắc tới thì để null.`;
 }
 
 function extractJsonObject(rawText) {
@@ -763,16 +816,12 @@ async function callFreeLLMAPI(messages) {
     const res = await fetch(`${baseUrl}/chat/completions`, {
         method: "POST",
         headers,
-        body: JSON.stringify({
-            model,
-            temperature: 0.1,
-            messages
-        })
+        body: JSON.stringify({ model, temperature: 0.1, messages })
     });
 
     if (!res.ok) {
         const errText = await res.text();
-        throw new Error(`FreeLLMAPI lỗi ${res.status}: ${errText.slice(0, 180)}`);
+        throw new Error(`FreeLLMAPI lỗi ${res.status}: ${errText.slice(0, 150)}`);
     }
     const data = await res.json();
     const content = data.choices?.[0]?.message?.content;
@@ -783,9 +832,10 @@ async function callFreeLLMAPI(messages) {
 async function callGeminiDirect(parts) {
     const apiKey = document.getElementById("apiKeyInput").value.trim() || GEMINI_API_KEY;
     if (!apiKey) throw new Error("Chưa có Gemini API Key");
+    const activeModel = document.getElementById("geminiModelSelect").value || GEMINI_MODEL;
 
     const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`,
         {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -809,7 +859,6 @@ async function callGeminiDirect(parts) {
     return extractJsonObject(text);
 }
 
-// Điều phối gọi AI có fallback qua lại giữa FreeLLMAPI và Gemini
 async function runOrderAI({ promptText, imageBase64 = null, imageMime = "", audioBase64 = null, audioMime = "" }) {
     const pref = document.getElementById("aiProviderSelect").value || AI_PREFERRED_PROVIDER;
     const providers = pref === "freellmapi" ? ["freellmapi", "gemini"] : ["gemini", "freellmapi"];
@@ -818,10 +867,7 @@ async function runOrderAI({ promptText, imageBase64 = null, imageMime = "", audi
     for (const prov of providers) {
         try {
             if (prov === "freellmapi") {
-                if (audioBase64) {
-                    // Nhiều endpoint OpenAI-compatible không hỗ trợ trực tiếp audio base64 qua chat/completions
-                    throw new Error("Audio trực tiếp ưu tiên Gemini, chuyển sang dự phòng");
-                }
+                if (audioBase64) throw new Error("Audio ưu tiên Gemini");
                 const userContent = [{ type: "text", text: promptText }];
                 if (imageBase64) {
                     userContent.push({
@@ -837,17 +883,17 @@ async function runOrderAI({ promptText, imageBase64 = null, imageMime = "", audi
                     parts.push({ inline_data: { mime_type: imageMime || "image/jpeg", data: imageBase64 } });
                 }
                 if (audioBase64) {
-                    parts.push({ inline_data: { mime_type: audioMime || "audio/webm", data: audioBase64 } });
+                    parts.push({ inline_data: { mime_type: audioMime || "audio/mp4", data: audioBase64 } });
                 }
                 const parsed = await callGeminiDirect(parts);
-                return { parsed, usedProvider: `Gemini (${GEMINI_MODEL})` };
+                return { parsed, usedProvider: `Gemini (${document.getElementById("geminiModelSelect").value || GEMINI_MODEL})` };
             }
         } catch (err) {
             lastError = err;
             console.warn(`Provider ${prov} thất bại:`, err.message);
         }
     }
-    throw lastError || new Error("Không thể kết nối tới bất kỳ nguồn AI nào");
+    throw lastError || new Error("Không thể kết nối tới AI");
 }
 
 function resolveProductId(rawId, rawName) {
@@ -868,7 +914,7 @@ function buildDraftFromParsed(parsed) {
     const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
     for (const item of rawItems) {
         const pid = resolveProductId(item.productId, item.name);
-        const qty = parseVNNumber(item.quantity);
+        const qty = parseAINumber(item.quantity);
         if (pid !== null && qty > 0) {
             grouped.set(pid, (grouped.get(pid) || 0) + qty);
         }
@@ -886,10 +932,10 @@ function buildDraftFromParsed(parsed) {
 
     const cust = typeof parsed.customerName === "string" ? parsed.customerName.trim() : "";
     const oldD = parsed.oldDebt !== null && parsed.oldDebt !== undefined && parsed.oldDebt !== ""
-        ? parseVNNumber(parsed.oldDebt)
+        ? parseAINumber(parsed.oldDebt)
         : null;
     const paidA = parsed.paidAmount !== null && parsed.paidAmount !== undefined && parsed.paidAmount !== ""
-        ? parseVNNumber(parsed.paidAmount)
+        ? parseAINumber(parsed.paidAmount)
         : null;
 
     return { customerName: cust, oldDebt: oldD, paidAmount: paidA, items };
@@ -967,8 +1013,8 @@ function renderAIDraftPreview(draft, usedProvider) {
     }
 }
 
-// Nén ảnh qua canvas để gửi nhanh và nhẹ
-function compressImageFile(file, maxWidth = 1280, quality = 0.82) {
+// Tăng độ nét ảnh lên 2048px để đọc rõ chữ viết tay và dấu phẩy thập phân
+function compressImageFile(file, maxWidth = 2048, quality = 0.92) {
     return new Promise((resolve, reject) => {
         const img = new Image();
         const url = URL.createObjectURL(file);
@@ -1009,7 +1055,7 @@ async function processImageWithAI(file) {
     applyBtn.style.display = "none";
     progressDiv.style.display = "block";
     progressBar.style.width = "15%";
-    statusDiv.innerText = "⏳ Đang tối ưu ảnh...";
+    statusDiv.innerText = "⏳ Đang xử lý ảnh độ nét cao...";
 
     try {
         const compressed = await compressImageFile(file);
@@ -1019,10 +1065,10 @@ async function processImageWithAI(file) {
         previewDiv.appendChild(img);
 
         progressBar.style.width = "50%";
-        statusDiv.innerText = "🧠 AI đang đọc và phân tích ảnh hóa đơn...";
+        statusDiv.innerText = "🧠 AI đang đọc hóa đơn viết tay...";
 
         const { parsed, usedProvider } = await runOrderAI({
-            promptText: getOrderExtractionPrompt("Ảnh hóa đơn / bảng hàng"),
+            promptText: getOrderExtractionPrompt("Ảnh hóa đơn / sổ ghi chép viết tay"),
             imageBase64: compressed.base64,
             imageMime: compressed.mimeType
         });
@@ -1033,7 +1079,7 @@ async function processImageWithAI(file) {
         renderAIDraftPreview(draft, usedProvider);
     } catch (error) {
         statusDiv.innerText = "❌ Lỗi: " + error.message;
-        itemsPreviewDiv.innerHTML = `<div style="color:#dc2626;">❌ ${error.message}<br>Hãy kiểm tra lại cấu hình FreeLLMAPI hoặc Gemini API Key.</div>`;
+        itemsPreviewDiv.innerHTML = `<div style="color:#dc2626;">❌ ${error.message}</div>`;
         itemsPreviewDiv.style.display = "block";
     } finally {
         setTimeout(() => { progressDiv.style.display = "none"; }, 400);
@@ -1058,7 +1104,7 @@ async function processVoiceTranscript(transcript) {
 
     try {
         const { parsed, usedProvider } = await runOrderAI({
-            promptText: `${getOrderExtractionPrompt("Giọng nói chốt đơn")}\n\nNỘI DUNG KHÁCH/NHÂN VIÊN ĐỌC:\n"${text}"`
+            promptText: `${getOrderExtractionPrompt("Giọng nói chốt đơn")}\n\nNỘI DUNG ĐỌC:\n"${text}"`
         });
         progressBar.style.width = "100%";
         const draft = buildDraftFromParsed(parsed);
@@ -1071,7 +1117,7 @@ async function processVoiceTranscript(transcript) {
     }
 }
 
-// Ghi âm MediaRecorder gửi trực tiếp lên Gemini (hoặc chuyển sang text)
+// Ghi âm tương thích iPhone (audio/mp4) và Android/Dell (audio/webm)
 let mediaRecorder = null;
 let audioChunks = [];
 
@@ -1084,6 +1130,15 @@ function blobToBase64(blob) {
     });
 }
 
+function getSupportedAudioMime() {
+    if (typeof MediaRecorder === "undefined") return "";
+    const candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
+    for (const m of candidates) {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m;
+    }
+    return "";
+}
+
 async function startAudioRecording() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         alert("Trình duyệt không hỗ trợ ghi âm micro.");
@@ -1092,24 +1147,27 @@ async function startAudioRecording() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
+        const preferredMime = getSupportedAudioMime();
+        mediaRecorder = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream);
+
         mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.onstop = async () => {
             stream.getTracks().forEach(t => t.stop());
-            const mimeType = mediaRecorder.mimeType || "audio/webm";
-            const blob = new Blob(audioChunks, { type: mimeType });
+            const rawMime = mediaRecorder.mimeType || preferredMime || "audio/mp4";
+            const cleanMime = rawMime.split(";")[0];
+            const blob = new Blob(audioChunks, { type: cleanMime });
             const progressDiv = document.getElementById("aiProgress");
             const progressBar = document.getElementById("aiProgressBar");
             const statusDiv = document.getElementById("aiStatus");
             progressDiv.style.display = "block";
             progressBar.style.width = "45%";
-            statusDiv.innerText = "🎙️ Đang gửi file ghi âm tới AI...";
+            statusDiv.innerText = "🎙️ Đang gửi ghi âm tới AI...";
             try {
                 const b64 = await blobToBase64(blob);
                 const { parsed, usedProvider } = await runOrderAI({
                     promptText: getOrderExtractionPrompt("File ghi âm giọng nói chốt đơn"),
                     audioBase64: b64,
-                    audioMime: mimeType
+                    audioMime: cleanMime
                 });
                 progressBar.style.width = "100%";
                 const draft = buildDraftFromParsed(parsed);
@@ -1124,7 +1182,7 @@ async function startAudioRecording() {
         mediaRecorder.start();
         document.getElementById("recordAudioBtn").disabled = true;
         document.getElementById("stopAudioBtn").disabled = false;
-        document.getElementById("voiceLiveStatus").innerHTML = `<span class="recording-dot"></span>Đang ghi âm... Hãy đọc rõ mặt hàng, số lượng (kg), nợ cũ hoặc tiền khách đưa.`;
+        document.getElementById("voiceLiveStatus").innerHTML = `<span class="recording-dot"></span>Đang ghi âm... Đọc rõ tên hàng, số kg, nợ cũ hoặc tiền khách đưa.`;
     } catch (err) {
         alert("Không mở được micro: " + err.message);
     }
@@ -1139,7 +1197,6 @@ function stopAudioRecording() {
     document.getElementById("voiceLiveStatus").innerText = "";
 }
 
-// Web Speech API nhận diện chữ trực tiếp
 function startLiveSpeechRecognition() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
@@ -1196,14 +1253,14 @@ function applyAIToTable() {
         const mode = document.querySelector('input[name="applyMode"]:checked')?.value || "replace";
         if (mode === "merge") {
             for (const item of d.items) {
-                const existing = orderRows.find(r => r.productId === item.productId && (parseFloat(r.quantity) || 0) >= 0);
-                if (existing && (orderRows.length > 1 || (parseFloat(existing.quantity) || 0) > 0 || existing.productId === item.productId)) {
+                const existing = orderRows.find(r => r.productId === item.productId && (parseFloat(r.quantity) || 0) > 0);
+                if (existing) {
                     existing.quantity = Math.round(((parseFloat(existing.quantity) || 0) + item.quantity) * 100) / 100;
                 } else {
                     orderRows.push({ productId: item.productId, quantity: item.quantity, paidAmount: 0 });
                 }
             }
-            orderRows = orderRows.filter((r, idx) => (parseFloat(r.quantity) || 0) > 0 || idx === orderRows.length - 1);
+            orderRows = orderRows.filter(r => (parseFloat(r.quantity) || 0) > 0 || (parseFloat(r.paidAmount) || 0) > 0);
             if (!orderRows.length) orderRows = [{ productId: 0, quantity: 0, paidAmount: 0 }];
         } else {
             orderRows = d.items.map(it => ({
@@ -1215,7 +1272,6 @@ function applyAIToTable() {
     }
 
     if (d.paidAmount !== null && orderRows.length > 0) {
-        // Phân bổ tiền khách đưa vào dòng đầu tiên (hoặc tổng quát qua dòng đầu)
         orderRows[0].paidAmount = d.paidAmount;
     }
 
@@ -1223,7 +1279,7 @@ function applyAIToTable() {
     updateTotals();
     saveData();
 
-    alert(`✅ Đã áp dụng dữ liệu AI vào đơn hàng!`);
+    alert("✅ Đã áp dụng dữ liệu AI vào đơn hàng!");
     document.getElementById("aiModal").style.display = "none";
     aiDraftResult = { customerName: "", oldDebt: null, paidAmount: null, items: [] };
     document.getElementById("applyAiBtn").style.display = "none";
@@ -1261,6 +1317,7 @@ function loadData() {
     document.querySelectorAll('.price-btn').forEach(b => b.classList.toggle('active', b.dataset.type === currentPriceType));
 
     document.getElementById("aiProviderSelect").value = AI_PREFERRED_PROVIDER;
+    document.getElementById("geminiModelSelect").value = GEMINI_MODEL;
     document.getElementById("freeBaseUrlInput").value = FREE_LLM_BASE_URL;
     document.getElementById("freeModelInput").value = FREE_LLM_MODEL;
     if (FREE_LLM_API_KEY) {
@@ -1269,10 +1326,7 @@ function loadData() {
     if (GEMINI_API_KEY) {
         document.getElementById("apiKeyInput").placeholder = "✅ Đã lưu Gemini API Key";
     }
-    document.getElementById("modelBadge").innerText =
-        AI_PREFERRED_PROVIDER === "freellmapi"
-            ? `FreeLLMAPI (${FREE_LLM_MODEL}) → Gemini`
-            : `Gemini (${GEMINI_MODEL}) → FreeLLMAPI`;
+    updateModelBadge();
 }
 
 function saveData() {
@@ -1493,6 +1547,23 @@ function openAiModal(mode) {
     aiDraftResult = { customerName: "", oldDebt: null, paidAmount: null, items: [] };
 }
 
+function copyFullAppSource() {
+    const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullHtml)
+            .then(() => alert("✅ Đã copy toàn bộ mã nguồn HTML mới!"))
+            .catch(() => {
+                document.getElementById("modalTitle").innerText = "📋 COPY MÃ NGUỒN HTML";
+                document.getElementById("exportTextarea").value = fullHtml;
+                document.getElementById("exportModal").style.display = "flex";
+            });
+    } else {
+        document.getElementById("modalTitle").innerText = "📋 COPY MÃ NGUỒN HTML";
+        document.getElementById("exportTextarea").value = fullHtml;
+        document.getElementById("exportModal").style.display = "flex";
+    }
+}
+
 // Khởi tạo
 loadData();
 renderProductRows();
@@ -1514,6 +1585,7 @@ document.getElementById("clearHistoryBtn").onclick = () => { pendingDeleteAction
 document.getElementById("undoLastBtn").onclick = undoLastTransaction;
 document.getElementById("exportDailyBtn").onclick = () => { document.getElementById("modalTitle").innerText = "📊 BÁO CÁO NGÀY"; document.getElementById("exportTextarea").value = generateDailyReport(); document.getElementById("exportModal").style.display = "flex"; };
 document.getElementById("saveCustomerBtn").onclick = saveCurrentCustomer;
+document.getElementById("copyFullSourceBtn").onclick = copyFullAppSource;
 
 document.getElementById("openAiBtn").onclick = () => openAiModal("image");
 document.getElementById("openVoiceBtn").onclick = () => openAiModal("voice");
