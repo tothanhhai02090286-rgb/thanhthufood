@@ -27,6 +27,16 @@
         .header h1 { font-size: 22px; font-weight: 700; color: #facc15; }
         .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .header-badge { background: #facc15; color: #0f172a; padding: 6px 14px; border-radius: 40px; font-size: 12px; font-weight: 700; }
+        .catalog-manage-btn {
+            background: #facc15;
+            color: #0f172a;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
         .copy-source-btn {
             background: #38bdf8;
             color: #0f172a;
@@ -122,7 +132,7 @@
         }
         .products-table td { padding: 10px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
         .product-select {
-            width: 160px;
+            width: 190px;
             padding: 8px 6px;
             border-radius: 12px;
             border: 1.5px solid #cbd5e1;
@@ -260,7 +270,7 @@
             margin-top: 8px;
             color: #0f172a;
         }
-        .export-modal, .password-modal, .confirm-modal, .ai-modal, .json-io-modal {
+        .export-modal, .password-modal, .confirm-modal, .ai-modal, .json-io-modal, .catalog-modal {
             display: none;
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -270,16 +280,46 @@
             align-items: center;
             justify-content: center;
         }
-        .export-content, .password-content, .confirm-content, .ai-content, .json-io-content {
+        .export-content, .password-content, .confirm-content, .ai-content, .json-io-content, .catalog-content {
             background: white;
             border-radius: 20px;
-            max-height: 88vh;
+            max-height: 90vh;
             overflow: auto;
             padding: 20px;
             width: 100%;
-            max-width: 600px;
+            max-width: 680px;
             margin: auto;
             text-align: center;
+        }
+        .catalog-form-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 12px;
+            margin: 12px 0;
+            text-align: left;
+        }
+        .catalog-form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .catalog-list-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+            margin-top: 10px;
+        }
+        .catalog-list-table th, .catalog-list-table td {
+            padding: 7px 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .catalog-list-table th {
+            background: #f1f5f9;
+            font-weight: 800;
+            color: #0f172a;
         }
         .export-textarea, .json-io-textarea {
             width: 100%;
@@ -442,7 +482,7 @@
             100% { opacity: 1; }
         }
         @media (max-width: 700px) {
-            .grid-2cols, .config-grid, .revenue-controls, .revenue-summary-grid { grid-template-columns: 1fr; }
+            .grid-2cols, .config-grid, .revenue-controls, .revenue-summary-grid, .catalog-form-grid { grid-template-columns: 1fr; }
             .card-full { grid-column: span 1; }
             body { padding: 12px; }
             .qty-input, .price-custom, .paid-input { width: 85px; }
@@ -451,6 +491,61 @@
 </head>
 <body>
 <div class="app-container">
+    <!-- Modal Quản lý Danh mục Mặt hàng (Thêm / Sửa mã hàng & giá) -->
+    <div class="catalog-modal" id="catalogModal" style="display: none;">
+        <div class="catalog-content">
+            <h3>🛠️ QUẢN LÝ DANH MỤC MẶT HÀNG (THÊM / SỬA MÃ)</h3>
+            <div style="font-size:12px; color:#475569; margin-top:4px; text-align:left;">
+                Chọn một mặt hàng có sẵn để <strong>Sửa tên / đơn giá</strong>, hoặc chọn <strong>-- Tạo mã mặt hàng mới --</strong> để tự nhập thêm mã mới vào danh mục.
+            </div>
+
+            <div class="catalog-form-box">
+                <label style="font-weight:700; font-size:12px; display:block;">Chọn mã cần sửa hoặc tạo mới:</label>
+                <select id="catalogTargetSelect" class="api-input"></select>
+
+                <div class="catalog-form-grid">
+                    <div>
+                        <label style="font-weight:700; font-size:12px; display:block;">Tên mặt hàng:</label>
+                        <input type="text" id="catalogItemName" class="api-input" placeholder="VD: Ba chỉ rút sườn / Nạc vai">
+                    </div>
+                    <div>
+                        <label style="font-weight:700; font-size:12px; display:block;">Giá bán lẻ (₫):</label>
+                        <input type="text" id="catalogItemPriceLe" class="api-input" placeholder="120.000" style="text-align:right; font-family:monospace;">
+                    </div>
+                    <div>
+                        <label style="font-weight:700; font-size:12px; display:block;">Giá bán sỉ (₫):</label>
+                        <input type="text" id="catalogItemPriceSi" class="api-input" placeholder="110.000" style="text-align:right; font-family:monospace;">
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                    <button type="button" class="btn btn-success" id="saveCatalogItemBtn" style="flex:0 0 auto; padding:9px 16px;">💾 LƯU MẶT HÀNG</button>
+                    <button type="button" class="btn btn-info" id="newCatalogBlankBtn" style="flex:0 0 auto; padding:9px 16px;">➕ TẠO MÃ MỚI</button>
+                    <button type="button" class="btn btn-warning" id="resetCatalogDefaultBtn" style="flex:0 0 auto; padding:9px 16px;">♻️ KHÔI PHỤC GỐC</button>
+                </div>
+            </div>
+
+            <div style="max-height: 250px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 12px;">
+                <table class="catalog-list-table">
+                    <thead>
+                        <tr>
+                            <th>STT / Mã</th>
+                            <th>Tên mặt hàng</th>
+                            <th style="text-align:right;">Giá lẻ</th>
+                            <th style="text-align:right;">Giá sỉ</th>
+                            <th style="text-align:center;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="catalogListBody"></tbody>
+                </table>
+            </div>
+
+            <div class="export-actions">
+                <button type="button" class="btn btn-secondary" id="closeCatalogBtn">ĐÓNG</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Xuất / Nhập dữ liệu Khách hàng & Bảng giá riêng dạng JSON -->
     <div class="json-io-modal" id="jsonIoModal" style="display: none;">
         <div class="json-io-content">
@@ -469,7 +564,7 @@
                 </div>
             </div>
 
-            <textarea class="json-io-textarea" id="jsonIoTextarea" placeholder="Dán nội dung JSON khách hàng & bảng giá riêng vào đây..."></textarea>
+            <textarea class="json-io-textarea" id="jsonIoTextarea" placeholder="Dán nội dung JSON khách hàng &amp; bảng giá riêng vào đây..."></textarea>
 
             <div class="export-actions">
                 <button type="button" class="btn btn-secondary" id="closeJsonIoBtn">ĐÓNG</button>
@@ -504,14 +599,14 @@
                     </div>
                 </div>
                 <label style="font-weight:700;">Gemini API Key (dự phòng ảnh/ghi âm):</label>
-                <input type="password" id="apiKeyInput" class="api-input" placeholder="Nhập Gemini API Key">
+                <input type="password" id="apiKeyInput" class="api-input" placeholder="✅ Đã lưu Gemini API Key">
 
                 <details open="" style="margin-top:6px;">
                     <summary style="cursor:pointer; font-weight:700; color:#0284c7;">🌐 Cấu hình FreeLLMAPI (Chọn danh sách Model Free)</summary>
                     <label style="font-weight:700; display:block; margin-top:6px;">FreeLLMAPI Base URL:</label>
                     <input type="text" id="freeBaseUrlInput" class="api-input" placeholder="https://api.freellmapi.com/v1">
                     <label style="font-weight:700;">FreeLLMAPI Key:</label>
-                    <input type="password" id="freeApiKeyInput" class="api-input" placeholder="Nhập FreeLLMAPI Key">
+                    <input type="password" id="freeApiKeyInput" class="api-input" placeholder="✅ Đã lưu FreeLLMAPI Key">
 
                     <label style="font-weight:700; display:block; margin-top:4px;">Danh sách Model từ tài khoản (bấm Lấy để nạp):</label>
                     <div style="display:flex; gap:6px;">
@@ -606,6 +701,7 @@
         <h1>🍖 THANH THƯ FOOD</h1>
         <div class="header-right">
             <div class="header-badge">🤖 AI Ảnh &amp; Giọng Nói</div>
+            <button type="button" class="catalog-manage-btn" id="openCatalogBtn">🛠️ QUẢN LÝ DANH MỤC</button>
             <button type="button" class="copy-source-btn" id="copyFullSourceBtn">📋 COPY CODE APP</button>
         </div>
     </div>
@@ -635,8 +731,8 @@
 
             <div class="price-type">
                 <button type="button" class="price-btn" data-type="le">💰 Bán lẻ</button>
-                <button type="button" class="price-btn active" data-type="si">📦 Bán sỉ</button>
-                <button type="button" class="price-btn" data-type="custom">✏️ Nhập giá</button>
+                <button type="button" class="price-btn" data-type="si">📦 Bán sỉ</button>
+                <button type="button" class="price-btn active" data-type="custom">✏️ Nhập giá</button>
             </div>
 
             <div class="drive-box">
@@ -652,7 +748,7 @@
                     <button type="button" class="io-export-btn" id="pushDriveBtn" style="padding:8px 12px; font-size:12px;">⬆️ Đẩy lên Drive</button>
                     <button type="button" class="io-import-btn" id="pullDriveBtn" style="padding:8px 12px; font-size:12px;">⬇️ Tải từ Drive</button>
                 </div>
-                <div class="drive-status" id="driveSyncStatus">Chưa cấu hình Google Drive Web App URL (đang lưu cục bộ).</div>
+                <div class="drive-status" id="driveSyncStatus">✅ Đã sẵn sàng đồng bộ Google Drive (Tự động khi lưu hóa đơn).</div>
             </div>
 
             <div class="info-note">
@@ -715,9 +811,7 @@
             <div class="revenue-controls">
                 <div>
                     <label style="font-weight:700; font-size:12px; display:block; margin-bottom:4px;">Khách hàng:</label>
-                    <select id="revenueCustomerSelect" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #cbd5e1; font-weight:600; background:#fff;">
-                        <option value="">-- Chọn khách hàng --</option>
-                    </select>
+                    <select id="revenueCustomerSelect" style="width:100%; padding:10px; border-radius:12px; border:1.5px solid #cbd5e1; font-weight:600; background:#fff;"></select>
                 </div>
                 <div>
                     <label style="font-weight:700; font-size:12px; display:block; margin-bottom:4px;">Từ ngày:</label>
@@ -757,9 +851,7 @@
         <div class="card-title">📜 LỊCH SỬ GIAO DỊCH (LƯU RIÊNG TỪNG KHÁCH)</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
             <label style="font-size:12px; font-weight:700; color:#334155;">Lọc theo khách:</label>
-            <select id="historyCustomerFilter" style="padding:8px 12px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:12px; font-weight:600; background:#fff;">
-                <option value="__ALL__">Tất cả khách hàng</option>
-            </select>
+            <select id="historyCustomerFilter" style="padding:8px 12px; border-radius:12px; border:1.5px solid #cbd5e1; font-size:12px; font-weight:600; background:#fff;"></select>
         </div>
         <div id="historyList" style="max-height: 350px; overflow-y: auto;"></div>
         <button type="button" class="btn btn-info" id="clearHistoryBtn" style="margin-top:12px;">🗑 Xóa toàn bộ lịch sử</button>
@@ -846,8 +938,18 @@ function parseTransactionDateToYMD(tx) {
     return "";
 }
 
-// ========== DANH MỤC SẢN PHẨM (22 MÃ) ==========
-const MASTER_PRODUCTS = [
+function stripVietnameseAccents(str) {
+    return (str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .toLowerCase()
+        .trim();
+}
+
+// ========== DANH MỤC SẢN PHẨM (HỖ TRỢ THÊM MỚI & SỬA MÃ) ==========
+const DEFAULT_MASTER_PRODUCTS = [
     { id: 0, name: "Thịt đùi", priceLe: 118000, priceSi: 110000 },
     { id: 1, name: "Nạc đùi", priceLe: 128000, priceSi: 120000 },
     { id: 2, name: "Ba chỉ", priceLe: 140000, priceSi: 132000 },
@@ -872,30 +974,215 @@ const MASTER_PRODUCTS = [
     { id: 21, name: "Mỡ", priceLe: 65000, priceSi: 58000 }
 ];
 
-const productNameToId = {
-    "thịt đùi": 0, "thit dui": 0, "thịt đùi heo": 0, "đùi heo": 0,
-    "nạc đùi": 1, "nac dui": 1, "nạc đùi heo": 1,
-    "ba chỉ": 2, "ba chi": 2, "ba chỉ heo": 2, "thịt ba chỉ": 2, "ba rọi": 2,
-    "sườn non": 3, "suon non": 3, "sườn non heo": 3,
-    "nạc dăm xay": 4, "nac dam xay": 4, "nạc đăm xay": 4, "nạc dăm": 4, "nạc xay": 4,
-    "chân giò": 5, "chan gio": 5, "chân giò heo": 5, "giò heo": 5,
-    "xương đuôi": 6, "xuong duoi": 6, "xương đuôi heo": 6, "đuôi heo": 6,
-    "giò sống": 7, "gio song": 7,
-    "cốc lết xắt": 8, "coc let xat": 8, "cốt lết": 8, "coc let": 8, "cốc lết": 8,
-    "tim/cật/lưỡi": 9, "tim": 9, "cật": 9, "lưỡi": 9, "tim heo": 9, "cật heo": 9, "lưỡi heo": 9,
-    "mông": 10, "mong": 10, "thịt mông": 10, "thit mong": 10, "mông heo": 10,
-    "nạc": 11, "nac": 11, "thịt nạc": 11, "thit nac": 11,
-    "chỉ": 12, "chi": 12,
-    "giò": 13, "gio": 13, "bắp giò": 13, "khoanh giò": 13,
-    "cốc": 14, "coc": 14, "cốt": 14,
-    "nách": 15, "nach": 15, "thịt nách": 15, "thit nach": 15, "nách heo": 15,
-    "xay": 16, "thịt xay": 16, "thit xay": 16,
-    "tai mõm": 17, "tai mom": 17, "tai mũi": 17, "tai mui": 17, "tai heo": 17, "mõm heo": 17, "tai": 17, "mõm": 17,
-    "xương nước": 18, "xuong nuoc": 18, "xương hầm": 18, "xương ống": 18, "xương nấu nước": 18, "xương": 18,
-    "đùi": 19, "dui": 19,
-    "sườn già": 20, "suon gia": 20, "sườn cọng": 20, "sườn": 20,
-    "mỡ": 21, "mo": 21, "mỡ heo": 21, "mỡ phần": 21, "mỡ gáy": 21
+let MASTER_PRODUCTS = DEFAULT_MASTER_PRODUCTS.map(p => ({ ...p }));
+
+const BASE_ALIASES_BY_ID = {
+    0: ["thịt đùi", "thit dui", "thịt đùi heo", "đùi heo"],
+    1: ["nạc đùi", "nac dui", "nạc đùi heo"],
+    2: ["ba chỉ", "ba chi", "ba chỉ heo", "thịt ba chỉ", "ba rọi"],
+    3: ["sườn non", "suon non", "sườn non heo"],
+    4: ["nạc dăm xay", "nac dam xay", "nạc đăm xay", "nạc dăm", "nạc xay"],
+    5: ["chân giò", "chan gio", "chân giò heo", "giò heo"],
+    6: ["xương đuôi", "xuong duoi", "xương đuôi heo", "đuôi heo"],
+    7: ["giò sống", "gio song"],
+    8: ["cốc lết xắt", "coc let xat", "cốt lết", "coc let", "cốc lết"],
+    9: ["tim/cật/lưỡi", "tim", "cật", "lưỡi", "tim heo", "cật heo", "lưỡi heo"],
+    10: ["mông", "mong", "thịt mông", "thit mong", "mông heo"],
+    11: ["nạc", "nac", "thịt nạc", "thit nac"],
+    12: ["chỉ", "chi"],
+    13: ["giò", "gio", "bắp giò", "khoanh giò"],
+    14: ["cốc", "coc", "cốt"],
+    15: ["nách", "nach", "thịt nách", "thit nach", "nách heo"],
+    16: ["xay", "thịt xay", "thit xay"],
+    17: ["tai mõm", "tai mom", "tai mũi", "tai mui", "tai heo", "mõm heo", "tai", "mõm"],
+    18: ["xương nước", "xuong nuoc", "xương hầm", "xương ống", "xương nấu nước", "xương"],
+    19: ["đùi", "dui"],
+    20: ["sườn già", "suon gia", "sườn cọng", "sườn"],
+    21: ["mỡ", "mo", "mỡ heo", "mỡ phần", "mỡ gáy"]
 };
+
+let productNameToId = {};
+
+function rebuildProductNameMap() {
+    const map = {};
+    // 1. Nạp alias mặc định nếu id vẫn còn trong MASTER_PRODUCTS
+    Object.keys(BASE_ALIASES_BY_ID).forEach(idStr => {
+        const pid = parseInt(idStr, 10);
+        if (MASTER_PRODUCTS.some(p => p.id === pid)) {
+            BASE_ALIASES_BY_ID[pid].forEach(alias => {
+                const a = alias.toLowerCase().trim();
+                if (a) map[a] = pid;
+                const noAcc = stripVietnameseAccents(a);
+                if (noAcc) map[noAcc] = pid;
+            });
+        }
+    });
+    // 2. Nạp tên hiện tại của mọi sản phẩm trong MASTER_PRODUCTS (ưu tiên tên mới nhất)
+    MASTER_PRODUCTS.forEach(p => {
+        const nameLower = (p.name || "").toLowerCase().trim();
+        if (nameLower) {
+            map[nameLower] = p.id;
+            map[stripVietnameseAccents(nameLower)] = p.id;
+        }
+    });
+    productNameToId = map;
+}
+
+function sanitizeMasterProducts(rawList) {
+    if (!Array.isArray(rawList) || rawList.length === 0) {
+        return DEFAULT_MASTER_PRODUCTS.map(p => ({ ...p }));
+    }
+    const usedIds = new Set();
+    const cleaned = [];
+    rawList.forEach(item => {
+        if (!item || typeof item !== "object") return;
+        const name = String(item.name || "").trim();
+        if (!name) return;
+        let pid = parseInt(item.id, 10);
+        if (isNaN(pid) || pid < 0 || usedIds.has(pid)) {
+            pid = 0;
+            while (usedIds.has(pid)) pid++;
+        }
+        usedIds.add(pid);
+        const pLe = Math.max(0, Math.round(parseVNNumber(item.priceLe)));
+        const pSi = Math.max(0, Math.round(parseVNNumber(item.priceSi)));
+        cleaned.push({
+            id: pid,
+            name,
+            priceLe: pLe || pSi || 100000,
+            priceSi: pSi || pLe || 90000
+        });
+    });
+    return cleaned.length > 0 ? cleaned : DEFAULT_MASTER_PRODUCTS.map(p => ({ ...p }));
+}
+
+function getNextProductId() {
+    if (!MASTER_PRODUCTS.length) return 0;
+    return Math.max(...MASTER_PRODUCTS.map(p => p.id)) + 1;
+}
+
+function openCatalogModal(preselectPid = null) {
+    renderCatalogModalUI(preselectPid);
+    document.getElementById("catalogModal").style.display = "flex";
+}
+
+function renderCatalogModalUI(preselectPid = null) {
+    const sel = document.getElementById("catalogTargetSelect");
+    const nameInp = document.getElementById("catalogItemName");
+    const leInp = document.getElementById("catalogItemPriceLe");
+    const siInp = document.getElementById("catalogItemPriceSi");
+    const tbody = document.getElementById("catalogListBody");
+
+    const currentVal = preselectPid !== null && preselectPid !== undefined
+        ? String(preselectPid)
+        : (sel.value || "__NEW__");
+
+    sel.innerHTML = `<option value="__NEW__">➕ -- Tự nhập / Tạo mã mặt hàng mới --</option>` +
+        MASTER_PRODUCTS.map((p, idx) =>
+            `<option value="${p.id}">${idx + 1}. [Mã ${p.id}] ${p.name} (Lẻ: ${formatNumber(p.priceLe)} | Sỉ: ${formatNumber(p.priceSi)})</option>`
+        ).join("");
+
+    const validOption = Array.from(sel.options).some(o => o.value === currentVal);
+    sel.value = validOption ? currentVal : "__NEW__";
+
+    function syncFormFromSelect() {
+        if (sel.value === "__NEW__") {
+            nameInp.value = "";
+            leInp.value = "120.000";
+            siInp.value = "110.000";
+            nameInp.focus();
+        } else {
+            const pid = parseInt(sel.value, 10);
+            const found = MASTER_PRODUCTS.find(p => p.id === pid);
+            if (found) {
+                nameInp.value = found.name;
+                leInp.value = formatNumber(found.priceLe);
+                siInp.value = formatNumber(found.priceSi);
+            }
+        }
+    }
+
+    sel.onchange = syncFormFromSelect;
+    syncFormFromSelect();
+
+    tbody.innerHTML = MASTER_PRODUCTS.map((p, idx) => `
+        <tr>
+            <td><b>#${idx + 1}</b> <span style="color:#64748b;">(id:${p.id})</span></td>
+            <td><b>${p.name}</b></td>
+            <td style="text-align:right; font-family:monospace;">${formatNumber(p.priceLe)} ₫</td>
+            <td style="text-align:right; font-family:monospace;">${formatNumber(p.priceSi)} ₫</td>
+            <td style="text-align:center;">
+                <button type="button" class="edit-catalog-row-btn" data-pid="${p.id}" style="border:none; background:#e0f2fe; color:#0369a1; border-radius:8px; padding:4px 8px; font-weight:700; cursor:pointer; font-size:11px;">✏️ Sửa</button>
+            </td>
+        </tr>
+    `).join("");
+
+    tbody.querySelectorAll(".edit-catalog-row-btn").forEach(btn => {
+        btn.onclick = () => {
+            sel.value = btn.dataset.pid;
+            syncFormFromSelect();
+            nameInp.focus();
+        };
+    });
+}
+
+function saveCatalogItemFromModal() {
+    const selVal = document.getElementById("catalogTargetSelect").value;
+    const rawName = document.getElementById("catalogItemName").value.trim();
+    const pLe = Math.max(0, Math.round(parseVNNumber(document.getElementById("catalogItemPriceLe").value)));
+    const pSi = Math.max(0, Math.round(parseVNNumber(document.getElementById("catalogItemPriceSi").value)));
+
+    if (!rawName) {
+        alert("⚠️ Vui lòng nhập tên mặt hàng!");
+        return;
+    }
+    if (pLe <= 0 && pSi <= 0) {
+        alert("⚠️ Vui lòng nhập đơn giá bán lẻ hoặc bán sỉ lớn hơn 0!");
+        return;
+    }
+
+    const finalLe = pLe > 0 ? pLe : pSi;
+    const finalSi = pSi > 0 ? pSi : pLe;
+
+    let savedPid;
+    if (selVal === "__NEW__") {
+        savedPid = getNextProductId();
+        MASTER_PRODUCTS.push({
+            id: savedPid,
+            name: rawName,
+            priceLe: finalLe,
+            priceSi: finalSi
+        });
+    } else {
+        savedPid = parseInt(selVal, 10);
+        const idx = MASTER_PRODUCTS.findIndex(p => p.id === savedPid);
+        if (idx !== -1) {
+            MASTER_PRODUCTS[idx].name = rawName;
+            MASTER_PRODUCTS[idx].priceLe = finalLe;
+            MASTER_PRODUCTS[idx].priceSi = finalSi;
+        }
+    }
+
+    rebuildProductNameMap();
+    saveData();
+    renderProductRows();
+    updateTotals();
+    renderCatalogModalUI(savedPid);
+    alert(selVal === "__NEW__"
+        ? `✅ Đã thêm mặt hàng mới "${rawName}" (mã #${savedPid}) vào danh mục!`
+        : `✅ Đã cập nhật mặt hàng "${rawName}"!`);
+}
+
+function resetCatalogToDefault() {
+    if (!confirm("Khôi phục danh mục mặt hàng về 22 mã mặc định ban đầu?")) return;
+    MASTER_PRODUCTS = DEFAULT_MASTER_PRODUCTS.map(p => ({ ...p }));
+    rebuildProductNameMap();
+    saveData();
+    renderProductRows();
+    updateTotals();
+    renderCatalogModalUI("__NEW__");
+    alert("✅ Đã khôi phục danh mục mặt hàng mặc định!");
+}
 
 const DEFAULT_CUSTOMERS_SEED = [
     { name: "Anh Em", phone: "", prices: {} },
@@ -1087,7 +1374,7 @@ function sanitizeCustomerList(rawList) {
             Object.keys(item.prices).forEach(k => {
                 const pid = parseInt(k, 10);
                 const pr = parseVNNumber(item.prices[k]);
-                if (!isNaN(pid) && MASTER_PRODUCTS.some(p => p.id === pid) && pr > 0) {
+                if (!isNaN(pid) && pid >= 0 && pr > 0) {
                     cleanPrices[pid] = Math.round(pr);
                 }
             });
@@ -1227,6 +1514,7 @@ function buildFullSyncPayload() {
         app: "ThanhThuFood",
         version: "v15-drive-customer-revenue",
         syncedAt: new Date().toISOString(),
+        catalog: MASTER_PRODUCTS,
         customers: sanitizeCustomerList(customerList),
         transactions: transactionHistory,
         customerInvoices: customerInvoices
@@ -1235,6 +1523,11 @@ function buildFullSyncPayload() {
 
 function mergeRemoteSyncData(remoteData) {
     if (!remoteData || typeof remoteData !== "object") return false;
+
+    if (Array.isArray(remoteData.catalog) && remoteData.catalog.length > 0) {
+        MASTER_PRODUCTS = sanitizeMasterProducts(remoteData.catalog);
+        rebuildProductNameMap();
+    }
 
     if (Array.isArray(remoteData.customers)) {
         const cleanRemoteCustomers = sanitizeCustomerList(remoteData.customers);
@@ -1275,6 +1568,8 @@ function mergeRemoteSyncData(remoteData) {
     }
 
     saveData();
+    renderProductRows();
+    updateTotals();
     updateCustomerDropdown();
     renderHistory();
     updateDailyStats();
@@ -1642,8 +1937,8 @@ ${catalogStr}
 
 QUY TẮC BẮT BUỘC:
 1. Chuẩn hóa tên hàng về đúng tên trong danh sách và gán đúng productId tương ứng:
-   - Phân biệt rõ mã ngắn và mã dài: "Thịt đùi" (id 0) vs "Đùi" (id 19); "Ba chỉ" (id 2) vs "Chỉ" (id 12); "Chân giò" (id 5) vs "Giò" (id 13); "Cốc lết xắt" (id 8) vs "Cốc" (id 14); "Nạc đùi" (id 1) vs "Nạc" (id 11); "Nạc dăm xay" (id 4) vs "Xay" (id 16); "Sườn non" (id 3) vs "Sườn Già" (id 20); "Xương đuôi" (id 6) vs "Xương nước" (id 18).
-   - Các mã mới: "Mông" (id 10), "Nạc" (id 11), "Chỉ" (id 12), "Giò" (id 13), "Cốc" (id 14), "Nách" (id 15), "Xay" (id 16), "Tai Mõm" (id 17), "Xương nước" (id 18), "Đùi" (id 19), "Sườn Già" (id 20), "Mỡ" (id 21).
+   - Ưu tiên khớp chính xác hoặc gần đúng nhất với danh sách mặt hàng ở trên (bao gồm cả các mặt hàng mới thêm hoặc đã đổi tên).
+   - Phân biệt rõ mã ngắn và mã dài khi có nhiều mã tương tự (VD: "Thịt đùi" vs "Đùi"; "Ba chỉ" vs "Chỉ"; "Chân giò" vs "Giò"; "Cốc lết xắt" vs "Cốc"; "Nạc đùi" vs "Nạc"; "Nạc dăm xay" vs "Xay"; "Sườn non" vs "Sườn Già"; "Xương đuôi" vs "Xương nước").
 2. ĐỌC KỸ SỐ THẬP PHÂN (KG):
    - Với giọng nói tiếng Việt: "3 kg hai" hoặc "3 ký 2" -> 3.2; "1 kg tám" hoặc "1 ký 8" -> 1.8; "2 ký rưỡi" -> 2.5; "nửa ký" -> 0.5.
    - Với ảnh hóa đơn viết tay: CHỈ lấy số ở cột Số lượng / Trọng lượng (kg) (thường nằm ngay sau tên hàng, giá trị từ 0.1 đến dưới 50, có dấu phẩy hoặc chấm như 11,5 -> 11.5; 3,5 -> 3.5). TUYỆT ĐỐI KHÔNG lấy cột Thành tiền (số tiền lớn bên phải) làm số lượng kg.
@@ -1766,11 +2061,15 @@ function resolveProductId(rawId, rawName) {
         return rawId;
     }
     const lower = (rawName || "").toLowerCase().trim();
-    if (!lower) return null;
+    const noAcc = stripVietnameseAccents(lower);
+    if (!lower && !noAcc) return null;
     if (productNameToId[lower] !== undefined) return productNameToId[lower];
+    if (productNameToId[noAcc] !== undefined) return productNameToId[noAcc];
     const sortedKeys = Object.keys(productNameToId).sort((a, b) => b.length - a.length);
     for (const k of sortedKeys) {
-        if (lower.includes(k) || k.includes(lower)) return productNameToId[k];
+        if ((lower && (lower.includes(k) || k.includes(lower))) || (noAcc && noAcc.includes(k))) {
+            return productNameToId[k];
+        }
     }
     return null;
 }
@@ -1832,7 +2131,7 @@ function renderAIDraftPreview(draft, usedProvider) {
             <tr>
                 <td>
                     <select class="ai-draft-prod" data-i="${i}" style="width:100%; padding:4px; border-radius:6px; border:1px solid #cbd5e1;">
-                        ${MASTER_PRODUCTS.map(p => `<option value="${p.id}" ${p.id === it.productId ? "selected" : ""}>${p.name}</option>`).join("")}
+                        ${MASTER_PRODUCTS.map((p, idx) => `<option value="${p.id}" ${p.id === it.productId ? "selected" : ""}>${idx + 1}. ${p.name}</option>`).join("")}
                     </select>
                 </td>
                 <td style="width:80px;">
@@ -2246,8 +2545,13 @@ function applyAIToTable() {
 
 // ========== QUẢN LÝ DỮ LIỆU & TÍNH TOÁN ==========
 function loadData() {
+    MASTER_PRODUCTS = DEFAULT_MASTER_PRODUCTS.map(p => ({ ...p }));
     customerList = sanitizeCustomerList(DEFAULT_CUSTOMERS_SEED);
     try {
+        let sm = localStorage.getItem("tt_masterProducts_v15");
+        if (sm) {
+            MASTER_PRODUCTS = sanitizeMasterProducts(JSON.parse(sm));
+        }
         let sr = localStorage.getItem("tt_orderRows_v14");
         if (sr) orderRows = JSON.parse(sr);
         let sh = localStorage.getItem("tt_history_v14");
@@ -2266,7 +2570,20 @@ function loadData() {
         let od = localStorage.getItem("tt_oldDebt_v14");
         if (od) oldDebt = parseFloat(od) || 0;
     } catch (e) {}
-    if (!orderRows || orderRows.length === 0) orderRows = [{ productId: 0, quantity: 0, paidAmount: 0 }];
+
+    rebuildProductNameMap();
+
+    const fallbackPid = MASTER_PRODUCTS[0]?.id ?? 0;
+    if (!orderRows || orderRows.length === 0) {
+        orderRows = [{ productId: fallbackPid, quantity: 0, paidAmount: 0 }];
+    } else {
+        orderRows = orderRows.map(r => ({
+            ...r,
+            productId: MASTER_PRODUCTS.some(p => p.id === parseInt(r.productId, 10))
+                ? parseInt(r.productId, 10)
+                : fallbackPid
+        }));
+    }
     if (!Array.isArray(transactionHistory)) transactionHistory = [];
     rebuildCustomerInvoicesMap();
 
@@ -2305,6 +2622,7 @@ function loadData() {
 
 function saveData() {
     rebuildCustomerInvoicesMap();
+    localStorage.setItem("tt_masterProducts_v15", JSON.stringify(MASTER_PRODUCTS));
     localStorage.setItem("tt_orderRows_v14", JSON.stringify(orderRows));
     localStorage.setItem("tt_history_v14", JSON.stringify(transactionHistory));
     localStorage.setItem("tt_customerInvoices_v15", JSON.stringify(customerInvoices));
@@ -2368,7 +2686,7 @@ function renderProductRows() {
         let merchValue = qty * price;
         let paid = parseFloat(r.paidAmount) || 0;
         h += `<tr>
-            <td><select class="product-select" data-idx="${idx}">${MASTER_PRODUCTS.map(p => `<option value="${p.id}" ${r.productId === p.id ? 'selected' : ''}>${p.id + 1}. ${p.name}</option>`).join('')}</select></td>
+            <td><select class="product-select" data-idx="${idx}">${MASTER_PRODUCTS.map((p, pIdx) => `<option value="${p.id}" ${r.productId === p.id ? 'selected' : ''}>${pIdx + 1}. ${p.name}</option>`).join('')}</select></td>
             <td><input type="text" class="qty-input" data-idx="${idx}" value="${formatDecimal(qty)}" style="text-align:right; width:100px;"></td>
             <td>${currentPriceType === "custom" ? `<input type="text" class="price-custom" data-idx="${idx}" value="${formatNumber(customPrices[r.productId] !== undefined ? customPrices[r.productId] : price)}" style="text-align:right; width:120px;">` : `<div class="price-display">${formatNumber(price)} ₫</div>`}</td>
             <td><div class="total-money">${formatNumber(merchValue)} ₫</div></td>
@@ -2413,7 +2731,7 @@ function renderProductRows() {
         inp.onkeypress = function (e) { if (e.key === 'Enter') this.blur(); };
     });
     let addBtn = document.getElementById("addRowBtn");
-    if (addBtn) addBtn.onclick = () => { orderRows.push({ productId: 0, quantity: 0, paidAmount: 0 }); renderProductRows(); updateTotals(); saveData(); };
+    if (addBtn) addBtn.onclick = () => { orderRows.push({ productId: MASTER_PRODUCTS[0]?.id ?? 0, quantity: 0, paidAmount: 0 }); renderProductRows(); updateTotals(); saveData(); };
 }
 
 function setPriceType(t) {
@@ -2545,7 +2863,7 @@ function generateInvoice() {
         if (r.quantity > 0) {
             let p = MASTER_PRODUCTS.find(x => x.id === r.productId);
             let price = getProductPrice(r.productId);
-            txt += `${i + 1}. ${p.name} : ${formatDecimal(r.quantity)}kg x ${formatNumber(price)} = ${formatNumber(r.quantity * price)} ₫\n`;
+            txt += `${i + 1}. ${p ? p.name : "Mặt hàng"} : ${formatDecimal(r.quantity)}kg x ${formatNumber(price)} = ${formatNumber(r.quantity * price)} ₫\n`;
         }
     });
     txt += `--------------------------------\nTổng tiền hàng: ${formatNumber(merch)} ₫\nTổng nợ cần xử lý: ${formatNumber(totalOwe)} ₫\nKhách đã đưa: ${formatNumber(paid)} ₫\nCông nợ còn lại: ${formatNumber(remaining)} ₫\n================================\nCảm ơn quý khách!`;
@@ -2681,6 +2999,15 @@ customerNameInput.addEventListener("keydown", function (e) {
     }
 });
 
+document.getElementById("openCatalogBtn").onclick = () => openCatalogModal("__NEW__");
+document.getElementById("closeCatalogBtn").onclick = () => { document.getElementById("catalogModal").style.display = "none"; };
+document.getElementById("saveCatalogItemBtn").onclick = saveCatalogItemFromModal;
+document.getElementById("newCatalogBlankBtn").onclick = () => {
+    document.getElementById("catalogTargetSelect").value = "__NEW__";
+    renderCatalogModalUI("__NEW__");
+};
+document.getElementById("resetCatalogDefaultBtn").onclick = resetCatalogToDefault;
+
 document.querySelectorAll('.price-btn').forEach(btn => btn.onclick = () => setPriceType(btn.dataset.type));
 document.getElementById("exportBtn").onclick = exportInvoice;
 document.getElementById("resetBtn").onclick = () => { pendingDeleteAction = "reset"; document.getElementById("passwordModal").style.display = "flex"; };
@@ -2787,7 +3114,7 @@ document.getElementById("confirmPasswordBtn").onclick = () => {
     if (document.getElementById("passwordInput").value === "1234") {
         document.getElementById("passwordModal").style.display = "none";
         if (pendingDeleteAction === "reset") {
-            orderRows = [{ productId: 0, quantity: 0, paidAmount: 0 }];
+            orderRows = [{ productId: MASTER_PRODUCTS[0]?.id ?? 0, quantity: 0, paidAmount: 0 }];
             oldDebt = 0;
             document.getElementById("oldDebtInput").value = "0";
             setPriceType("le");
@@ -2806,5 +3133,6 @@ document.getElementById("confirmPasswordBtn").onclick = () => {
     } else alert("Sai mật khẩu!");
 };
 </script>
+
 
 </body></html>
